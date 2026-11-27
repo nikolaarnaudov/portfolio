@@ -1,0 +1,212 @@
+[
+ {
+  "file": "orchestrator-prioritization-board.jpg",
+  "nodeId": "16100:64868",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "orchestrator-insights-grouped.jpg",
+  "nodeId": "16100:64877",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "orchestrator-pain-points.jpg",
+  "nodeId": "16100:64886",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "orchestrator-session-notes.jpg",
+  "nodeId": "16100:64895",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "consumption-where-it-sits.jpg",
+  "nodeId": "16100:64904",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "consumption-research-1.jpg",
+  "nodeId": "16100:64913",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "consumption-research-2.jpg",
+  "nodeId": "16100:64922",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "consumption-research-3.jpg",
+  "nodeId": "16100:64931",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "consumption-the-plan.jpg",
+  "nodeId": "16100:64940",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "consumption-deliverables-1.jpg",
+  "nodeId": "16100:64949",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "consumption-deliverables-2.jpg",
+  "nodeId": "16100:64958",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "hub-alignment.jpg",
+  "nodeId": "16156:196633",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "hub-mvp-findings.jpg",
+  "nodeId": "16100:64967",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "hub-northstar-graph.jpg",
+  "nodeId": "16100:64976",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "hub-process-1-initial-steps.jpg",
+  "nodeId": "16100:64985",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "hub-process-2-normalizing.jpg",
+  "nodeId": "16100:64994",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "hub-process-3-first-view.jpg",
+  "nodeId": "16100:65003",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "hub-process-4-common-findings.jpg",
+  "nodeId": "16100:65012",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "removing-wizard-step5.jpg",
+  "nodeId": "16100:64805",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "removing-publish-dialog.jpg",
+  "nodeId": "16100:64814",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "removing-request-dialog.jpg",
+  "nodeId": "16100:64823",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "registry-services-overview.jpg",
+  "nodeId": "16100:64832",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "registry-per-region.jpg",
+  "nodeId": "16100:64841",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "registry-install-operator.jpg",
+  "nodeId": "16100:64850",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "registry-operator-detail.jpg",
+  "nodeId": "16100:64859",
+  "width": 1320,
+  "height": 790
+ },
+ {
+  "file": "ai-skill-screenshot.jpg",
+  "nodeId": "16139:143339",
+  "width": 432,
+  "height": 623
+ },
+ {
+  "file": "ai-own-projects-2.jpg",
+  "nodeId": "16143:143358",
+  "width": 1727,
+  "height": 984
+ },
+ {
+  "file": "ai-own-projects-1.jpg",
+  "nodeId": "16143:143365",
+  "width": 1212,
+  "height": 642
+ },
+ {
+  "file": "ai-app-screenshot.jpg",
+  "nodeId": "16138:143325",
+  "width": 1309,
+  "height": 1044
+ },
+ {
+  "file": "card-orchestrator.jpg",
+  "nodeId": "16108:60331",
+  "width": 677,
+  "height": 451
+ },
+ {
+  "file": "card-consumption-surface.jpg",
+  "nodeId": "16108:60448",
+  "width": 640,
+  "height": 420
+ },
+ {
+  "file": "card-prioritised-findings.jpg",
+  "nodeId": "16108:60460",
+  "width": 640,
+  "height": 420
+ },
+ {
+  "file": "card-registry-split.jpg",
+  "nodeId": "16108:60522",
+  "width": 640,
+  "height": 420
+ },
+ {
+  "file": "card-tanzu-mission-control.jpg",
+  "nodeId": "16108:60554",
+  "width": 180,
+  "height": 130
+ },
+ {
+  "file": "card-removing-diagram.jpg",
+  "nodeId": "16108:60472",
+  "width": 640,
+  "height": 420
+ }
+]

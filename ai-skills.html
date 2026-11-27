@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using AI at work and on my own projects — Nikola Arnaudov</title>
+<meta name="description" content="How I use AI agents to prototype, review and ship design work: interactive prototypes, review skills, templates and personal projects.">
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var prefers = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = saved || prefers;
+    } catch (e) {}
+  })();
+</script>
+
+<style>
+/* ==========================================================================
+   TOKENS + BASE (kept in sync with index.html)
+   ========================================================================== */
+:root {
+  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --content-w: 860px;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+[data-theme="dark"] {
+  --bg: #08090b; --surface: #0e1013; --surface-2: #14171b;
+  --border: #1f2328; --border-strong: #2d333b;
+  --fg: #ecedee; --fg-2: #b4b9c0; --muted: #7d8590;
+  --accent: #7c8cff; --accent-fg: #0b0d1a; --accent-soft: rgba(124, 140, 255, .12);
+  --good: #3ecf8e; --warn: #f5a524; --bad: #f56565;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #fcfcfd; --surface: #ffffff; --surface-2: #f5f6f8;
+  --border: #e6e8ec; --border-strong: #d3d7de;
+  --fg: #101114; --fg-2: #3d434c; --muted: #6b7380;
+  --accent: #4f5bd5; --accent-fg: #ffffff; --accent-soft: rgba(79, 91, 213, .09);
+  --good: #0f9d63; --warn: #b7791f; --bad: #d64545;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.6 var(--font-sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  transition: background .2s, color .2s;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+code, kbd, pre { font-family: var(--font-mono); }
+::selection { background: var(--accent-soft); color: var(--fg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 200; background: var(--accent); color: var(--accent-fg); padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600; }
+.skip-link:focus { top: 12px; }
+
+.eyebrow { font: 12px var(--font-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: -.035em; font-weight: 650; text-wrap: balance; }
+h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.025em; font-weight: 620; }
+h3 { font-size: 17px; letter-spacing: -.012em; font-weight: 600; }
+h4 { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+.lede { font-size: 18px; line-height: 1.55; color: var(--fg-2); max-width: 64ch; text-wrap: pretty; }
+.prose { color: var(--fg-2); max-width: 66ch; }
+
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 999px; font: 11px var(--font-mono); color: var(--fg-2); background: var(--surface); white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--fg); font-size: 13px; font-weight: 500; transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--surface-2); border-color: var(--muted); }
+.btn-primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn-primary:hover { background: var(--fg-2); border-color: var(--fg-2); }
+.btn svg { width: 15px; height: 15px; flex: none; }
+[data-theme="dark"] .icon-moon, [data-theme="light"] .icon-sun { display: none; }
+
+/* ==========================================================================
+   PAGE SHELL
+   ========================================================================== */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 48px; border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
+}
+.topbar nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.topbar nav a { padding: 6px 10px; border-radius: var(--radius-sm); font-size: 13px; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s; }
+.topbar nav a:hover { background: var(--surface-2); color: var(--fg); }
+.topbar nav a[aria-current="true"] { background: var(--accent-soft); color: var(--fg); }
+.back { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-2); white-space: nowrap; }
+.back:hover { color: var(--fg); }
+
+main { padding: 0 48px; }
+.wrap { max-width: var(--content-w); margin: 0 auto; }
+.section { padding: 64px 0 8px; }
+.section + .section { border-top: 1px solid var(--border); margin-top: 56px; }
+.section-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.section-head p { color: var(--fg-2); max-width: 62ch; }
+
+/* --- Hero --- */
+.hero { padding-top: 56px; display: flex; flex-direction: column; gap: 20px; }
+.status-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 999px; font: 600 11px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.hero-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; margin-top: 8px; }
+.facts > div { padding: 14px 18px; border-right: 1px solid var(--border); }
+.facts > div:last-child { border-right: 0; }
+.facts dt { font: 11px var(--font-mono); color: var(--muted); margin-bottom: 4px; }
+.facts dd { font-size: 14px; color: var(--fg); }
+.outcome { padding: 16px 20px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; max-width: 66ch; }
+.outcome .eyebrow { color: var(--accent); display: block; margin-bottom: 6px; }
+.outcome p { color: var(--fg-2); }
+
+/* --- Example placeholders (dashed boxes, mirrors the Figma "Image to add") --- */
+.ph {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 220px; padding: 20px; text-align: center;
+  border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--surface-2);
+  color: var(--muted); font-size: 13px;
+}
+.ph strong { font-size: 14px; font-weight: 600; color: var(--muted); }
+.ph span { font: 12px var(--font-mono); max-width: 52ch; }
+.ph.ph-hero { min-height: 360px; margin-top: 8px; }
+.ph.ph-sm { min-height: 140px; }
+.ph.ph-code { align-items: flex-start; text-align: left; font-family: var(--font-mono); min-height: 160px; }
+
+/* --- Principles --- */
+.principles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; counter-reset: p; }
+.principles li { padding: 18px; counter-increment: p; }
+.principles li::before { content: "P" counter(p); display: block; font: 11px var(--font-mono); color: var(--accent); margin-bottom: 10px; }
+.principles h3 { font-size: 15px; margin-bottom: 6px; }
+.principles p { font-size: 13.5px; color: var(--fg-2); }
+
+/* --- Work area cards --- */
+.areas { display: flex; flex-direction: column; gap: 20px; }
+.area { overflow: clip; }
+.area-head { padding: 22px 24px 18px; display: flex; flex-direction: column; gap: 10px; }
+.area-head .eyebrow { display: block; }
+.area-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0 24px 20px; }
+.area-grid p { font-size: 14px; color: var(--fg-2); }
+.area-example { padding: 0 24px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.area-note { margin: 0 24px 24px; padding: 10px 14px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 13px; color: var(--fg-2); }
+
+/* --- Metrics --- */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.metric { padding: 16px 18px; border-right: 1px solid var(--border); }
+.metric:last-child { border-right: 0; }
+.metric-value { font: 600 28px/1.1 var(--font-sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--muted); }
+.metric-label { margin-top: 6px; font: 12px var(--font-mono); color: var(--muted); }
+
+/* --- Guardrails + lessons --- */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two-col .card { padding: 20px; }
+.two-col h3 { margin-bottom: 10px; font-size: 15px; }
+.checklist li { position: relative; padding-left: 18px; font-size: 14px; color: var(--fg-2); }
+.checklist li + li { margin-top: 8px; }
+.checklist li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+
+.foot { max-width: var(--content-w); margin: 72px auto 0; padding: 24px 0 48px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font: 12px var(--font-mono); color: var(--muted); }
+.foot a:hover { color: var(--fg); }
+
+@media (max-width: 720px) {
+  .topbar { padding: 10px 16px; }
+  .topbar nav { display: none; }
+  main { padding: 0 20px; }
+  .principles, .two-col, .area-grid, .area-example { grid-template-columns: 1fr; }
+  .area-head, .area-grid, .area-example { padding-left: 16px; padding-right: 16px; }
+  .area-note { margin-left: 16px; margin-right: 16px; }
+  .facts > div, .metric { border-right: 0; border-bottom: 1px solid var(--border); }
+  .facts > div:last-child, .metric:last-child { border-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="back" href="index.html#case-ai-skills">
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to portfolio
+  </a>
+  <nav aria-label="On this page">
+    <a href="#approach" data-s="approach">Approach</a>
+    <a href="#work" data-s="work">Work</a>
+    <a href="#skills" data-s="skills">Skills</a>
+    <a href="#impact" data-s="impact">Impact</a>
+    <a href="#guardrails" data-s="guardrails">Guardrails</a>
+    <a href="#next" data-s="next">Next</a>
+  </nav>
+  <button class="btn" id="themeToggle" type="button" aria-label="Toggle color theme">
+    <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1" stroke-linecap="round"/></svg>
+    <svg class="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" stroke-linejoin="round"/></svg>
+    <span id="themeLabel">Theme</span>
+  </button>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="wrap hero" aria-labelledby="h-title">
+    <div class="hero-eyebrow">
+      <p class="eyebrow">AI work · UX Ops · Design process · Software development</p>
+      <!-- CONTENT: remove or change to "Ongoing" once the page is filled in. -->
+      <span class="status-pill">In progress</span>
+    </div>
+    <h1 id="h-title">Using AI at work and on my own projects</h1>
+    <!-- CONTENT: rewrite in your own voice. Lead with what you built, not the constraint. -->
+    <p class="lede">
+      My team and I use AI agents across the design and build process: interactive prototypes, lo-fi concepts grounded
+      in the product data model, review skills that automate repetitive checks, and templates for bootstrapping realistic UIs.
+    </p>
+    <p class="prose">
+      In enterprise settings nothing goes to production without review, so the agents' output stays in prototypes, specs and
+      internal tooling. Outside work I use the same approach on personal software projects.
+    </p>
+
+    <div class="outcome">
+      <span class="eyebrow">Outcome</span>
+      <!-- CONTENT: add at least one number (hours saved, reviews/week, adopters). -->
+      <p>Fully interactive UI layers, standalone apps built from feature specs, and reusable skills and templates the team now uses day to day.</p>
+    </div>
+
+    <dl class="facts">
+      <div><dt>Role</dt><dd><!-- CONTENT --> Staff Product Designer</dd></div>
+      <div><dt>Context</dt><dd><!-- CONTENT --> Enterprise product team + personal projects</dd></div>
+      <div><dt>Period</dt><dd><!-- CONTENT --> 2025 – present</dd></div>
+      <div><dt>Tools</dt><dd><!-- CONTENT --> Claude, Angular, …</dd></div>
+    </dl>
+
+    <!-- EXAMPLE: hero image. A single strong visual: e.g. a split view of the Figma frame and the working prototype it became. -->
+    <div class="ph ph-hero" role="img" aria-label="Placeholder: hero image to add">
+      <strong>Image to add</strong>
+      <span>Hero: Figma concept next to the working prototype it produced</span>
+    </div>
+  </section>
+
+  <!-- ============ APPROACH ============ -->
+  <section class="wrap section" id="approach" aria-labelledby="h-approach">
+    <header class="section-head">
+      <p class="eyebrow">01 / Approach</p>
+      <h2 id="h-approach">How I work with agents</h2>
+      <p>The principles I apply every time, regardless of tool.</p>
+    </header>
+    <ul class="principles">
+      <!-- CONTENT: edit so these are true to how you actually work. -->
+      <li class="card"><h3>Start from the data model</h3><p>Agents produce believable UI quickly, but only if they know what the objects, states and permissions are. I give them the model first, then the screens.</p></li>
+      <li class="card"><h3>Prototype in the real medium</h3><p>Working Angular beats static frames for validating interaction. The prototype is a question to ask users, not a deliverable to defend.</p></li>
+      <li class="card"><h3>Encode repeatable judgment as skills</h3><p>If I review the same thing three times, it becomes a skill with explicit criteria, so the team gets the same bar without me in the loop.</p></li>
+      <li class="card"><h3>A human owns every output</h3><p>Generated work is a draft. I review, edit and take responsibility for what ships or gets shown to stakeholders.</p></li>
+    </ul>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section class="wrap section" id="work" aria-labelledby="h-work">
+    <header class="section-head">
+      <p class="eyebrow">02 / Work</p>
+      <h2 id="h-work">What I've built</h2>
+      <p>Each area follows the same shape: the problem, how I used AI, what came out of it, and a real example.</p>
+    </header>
+
+    <div class="areas">
+
+      <!-- ===== Area 1: interactive prototypes ===== -->
+      <article class="card area" id="area-prototypes">
+        <header class="area-head">
+          <span class="eyebrow">Software development · At work</span>
+          <h3>Fully interactive prototypes (Claude + Angular)</h3>
+          <div class="tags"><span class="tag">Claude</span><span class="tag">Angular</span><span class="tag">Prototyping</span></div>
+        </header>
+        <div class="area-grid">
+          <div><h4>Problem</h4><p><!-- CONTENT --> Static frames could not show real interaction, so key decisions were made late.</p></div>
+          <div><h4>How I used AI</h4><p><!-- CONTENT --> Describe the prompts/specs, the component library used, how you kept output consistent with the design system.</p></div>
+          <div><h4>Result</h4><p><!-- CONTENT --> What decision was made earlier, and what it saved.</p></div>
+        </div>
+        <div class="area-example">
+          <!-- EXAMPLE: screen recording / GIF of the prototype (sanitised, no customer data). -->
+          <div class="ph ph-sm" role="img" aria-label="Placeholder: prototype recording"><strong>Example to add</strong><span>Short screen recording of the prototype in use</span></div>
+          <!-- EXAMPLE: the prompt or spec that produced it. -->
+          <div class="ph ph-sm ph-code" role="img" aria-label="Placeholder: prompt or spec"><strong>Example to add</strong><span>The spec or prompt that generated it (trimmed)</span></div>
+        </div>
+      </article>
+
+      <!-- ===== Area 2: lo-fi concepts ===== -->
+      <article class="card area" id="area-lofi">
+        <header class="area-head">
+          <span class="eyebrow">Design process · At work</span>
+          <h3>Lo-fi concepts that respect the data model</h3>
+          <div class="tags"><span class="tag">Concepting</span><span class="tag">Data model</span><span class="tag">Exploration</span></div>
+        </header>
+        <div class="area-grid">
+          <div><h4>Problem</h4><p><!-- CONTENT --> Early concepts ignored what the backend could actually represent.</p></div>
+          <div><h4>How I used AI</h4><p><!-- CONTENT --> Fed the object model and constraints to the agent, generated many variations, then curated.</p></div>
+          <div><h4>Result</h4><p><!-- CONTENT --> Number of concepts explored vs. before; fewer rework loops with engineering.</p></div>
+        </div>
+        <div class="area-example">
+          <!-- EXAMPLE: 3–4 lo-fi variations side by side. -->
+          <div class="ph ph-sm" role="img" aria-label="Placeholder: concept variations"><strong>Example to add</strong><span>Grid of lo-fi variations from one prompt</span></div>
+          <!-- EXAMPLE: the data model excerpt used as input. -->
+          <div class="ph ph-sm ph-code" role="img" aria-label="Placeholder: data model input"><strong>Example to add</strong><span>Data model excerpt given to the agent (sanitised)</span></div>
+        </div>
+      </article>
+
+      <!-- ===== Area 3: skills ===== -->
+      <article class="card area" id="area-skills">
+        <header class="area-head">
+          <span class="eyebrow">UX Ops · At work</span>
+          <h3>Skills that automate repetitive tasks (e.g. UX reviews)</h3>
+          <div class="tags"><span class="tag">Agent skills</span><span class="tag">UX review</span><span class="tag">Automation</span></div>
+        </header>
+        <div class="area-grid">
+          <div><h4>Problem</h4><p><!-- CONTENT --> The same review comments kept coming up on every design.</p></div>
+          <div><h4>How I used AI</h4><p><!-- CONTENT --> Wrote the criteria as a skill: inputs, checks, output format. See the deep-dive below.</p></div>
+          <div><h4>Result</h4><p><!-- CONTENT --> Reviews per week, time per review, who else uses it.</p></div>
+        </div>
+        <p class="area-note">Full walkthrough in <a href="#skills" style="text-decoration:underline">Skills deep-dive</a>.</p>
+      </article>
+
+      <!-- ===== Area 4: templates ===== -->
+      <article class="card area" id="area-templates">
+        <header class="area-head">
+          <span class="eyebrow">Design process · At work</span>
+          <h3>Templates for bootstrapping realistic UIs</h3>
+          <div class="tags"><span class="tag">Templates</span><span class="tag">Design system</span><span class="tag">Realistic data</span></div>
+        </header>
+        <div class="area-grid">
+          <div><h4>Problem</h4><p><!-- CONTENT --> Every prototype started from an empty page and fake lorem-ipsum data.</p></div>
+          <div><h4>How I used AI</h4><p><!-- CONTENT --> Starter templates with design-system components and realistic data, so an agent can extend them safely.</p></div>
+          <div><h4>Result</h4><p><!-- CONTENT --> Time to first clickable prototype; number of teams using it.</p></div>
+        </div>
+        <div class="area-example">
+          <!-- EXAMPLE: screenshot of a template-generated screen. -->
+          <div class="ph ph-sm" role="img" aria-label="Placeholder: template output"><strong>Example to add</strong><span>Screen generated from the template</span></div>
+          <!-- EXAMPLE: the template's folder structure or README. -->
+          <div class="ph ph-sm ph-code" role="img" aria-label="Placeholder: template structure"><strong>Example to add</strong><span>Template structure or README excerpt</span></div>
+        </div>
+      </article>
+
+      <!-- ===== Area 5: personal projects ===== -->
+      <article class="card area" id="area-personal">
+        <header class="area-head">
+          <span class="eyebrow">Software development · Own projects</span>
+          <h3>Personal projects</h3>
+          <div class="tags"><span class="tag">Side projects</span><span class="tag">Music software</span><span class="tag">Learning in public</span></div>
+        </header>
+        <div class="area-grid">
+          <div><h4>Project A</h4><p><!-- CONTENT --> Orchestrator-style workflow tool built clean-room from public documentation only. (Check wording with your employer's policy before publishing.)</p></div>
+          <div><h4>Project B</h4><p><!-- CONTENT --> Hobbyist music software built from the ground up with AI pair-programming.</p></div>
+          <div><h4>What I learned</h4><p><!-- CONTENT --> Where the agent sped me up, and where I had to take over.</p></div>
+        </div>
+        <div class="area-example">
+          <!-- EXAMPLE: screenshot or demo of each project; link to repo/demo if public. -->
+          <div class="ph ph-sm" role="img" aria-label="Placeholder: project A"><strong>Example to add</strong><span>Project A screenshot or demo link</span></div>
+          <div class="ph ph-sm" role="img" aria-label="Placeholder: project B"><strong>Example to add</strong><span>Project B screenshot, audio clip or repo link</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS DEEP-DIVE ============ -->
+  <section class="wrap section" id="skills" aria-labelledby="h-skills">
+    <header class="section-head">
+      <p class="eyebrow">03 / Skills deep-dive</p>
+      <h2 id="h-skills">A review skill, end to end</h2>
+      <p>One skill shown in full: what it checks, how it is invoked, and what it outputs. This is the strongest evidence of working AI-first, so pick your best one.</p>
+    </header>
+    <div class="areas">
+      <div class="two-col">
+        <div class="card">
+          <h3>What it checks</h3>
+          <ul class="checklist">
+            <!-- CONTENT: replace with the real criteria. -->
+            <li>Consistency with design-system components and tokens</li>
+            <li>Empty, loading and error states present</li>
+            <li>Destructive actions have preview or undo</li>
+            <li>Accessibility basics: contrast, focus order, labels</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>How it's used</h3>
+          <ul class="checklist">
+            <!-- CONTENT -->
+            <li>Triggered from: <em>Claude Code / Figma export / PR</em></li>
+            <li>Input: screenshot, Figma link or prototype URL</li>
+            <li>Output: prioritised findings with fix suggestions</li>
+            <li>Human decides which findings to act on</li>
+          </ul>
+        </div>
+      </div>
+      <!-- EXAMPLE: the skill definition (SKILL.md) -->
+      <div class="ph ph-code" role="img" aria-label="Placeholder: skill definition"><strong>Example to add</strong><span>The SKILL.md (trimmed): name, description, steps, output format</span></div>
+      <div class="area-example" style="padding:0">
+        <!-- EXAMPLE: a real review output, before and after the designer's fix. -->
+        <div class="ph ph-sm" role="img" aria-label="Placeholder: review output"><strong>Example to add</strong><span>Sample review output on a real (sanitised) design</span></div>
+        <div class="ph ph-sm" role="img" aria-label="Placeholder: before and after"><strong>Example to add</strong><span>Before / after the findings were applied</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IMPACT ============ -->
+  <section class="wrap section" id="impact" aria-labelledby="h-impact">
+    <header class="section-head">
+      <p class="eyebrow">04 / Impact</p>
+      <h2 id="h-impact">What changed</h2>
+      <p>Replace the placeholders with measured numbers where you have them. Honest estimates labelled as such are fine.</p>
+    </header>
+    <div class="metrics" role="list" aria-label="Impact summary">
+      <!-- CONTENT: placeholders, replace with real values. -->
+      <div class="metric" role="listitem"><div class="metric-value">–%</div><div class="metric-label">time to first interactive prototype</div></div>
+      <div class="metric" role="listitem"><div class="metric-value">–</div><div class="metric-label">reviews run with the UX skill</div></div>
+      <div class="metric" role="listitem"><div class="metric-value">–</div><div class="metric-label">teammates using the templates</div></div>
+      <div class="metric" role="listitem"><div class="metric-value">–</div><div class="metric-label">concepts explored per feature</div></div>
+    </div>
+  </section>
+
+  <!-- ============ GUARDRAILS ============ -->
+  <section class="wrap section" id="guardrails" aria-labelledby="h-guard">
+    <header class="section-head">
+      <p class="eyebrow">05 / Guardrails</p>
+      <h2 id="h-guard">Using AI responsibly</h2>
+      <p>Where I draw the lines, and where it went wrong. Specific failures are more credible than a perfect record.</p>
+    </header>
+    <div class="two-col">
+      <div class="card">
+        <h3>Rules I follow</h3>
+        <ul class="checklist">
+          <!-- CONTENT: only list what you really do. -->
+          <li>No customer data, secrets or confidential specs in prompts</li>
+          <li>Agent output stays in prototypes and internal tools; production changes go through normal review</li>
+          <li>Generated code is read and understood before it is shared</li>
+          <li>Clean-room approach where IP could be an issue</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What went wrong</h3>
+        <ul class="checklist">
+          <!-- CONTENT: one or two real examples and what you changed afterwards. -->
+          <li>Example: the agent invented a field that did not exist in the data model. Fix: feed the model schema first.</li>
+          <li>Example: a skill passed designs that failed a basic accessibility check. Fix: add explicit contrast and focus criteria.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NEXT ============ -->
+  <section class="wrap section" id="next" aria-labelledby="h-next">
+    <header class="section-head">
+      <p class="eyebrow">06 / Next</p>
+      <h2 id="h-next">What I'm exploring next</h2>
+    </header>
+    <ul class="checklist">
+      <!-- CONTENT -->
+      <li>Evaluating skill quality with a small set of known-good and known-bad designs</li>
+      <li>Connecting prototypes to real data sources through MCP servers</li>
+      <li>Sharing the templates and skills across more teams</li>
+    </ul>
+    <div class="tags" style="margin-top:28px">
+      <span class="tag">Claude</span><span class="tag">Angular</span><span class="tag">Agent skills</span><span class="tag">MCP</span><span class="tag">Figma</span>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <a href="index.html#case-ai-skills">← Back to portfolio</a>
+    <span>© <span id="year">2026</span> Nikola Arnaudov</span>
+    <span><a href="mailto:nikki.a.a@gmail.com">email</a> · <a href="https://www.linkedin.com/in/nikola-arnaudov-6a846412/">linkedin</a></span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $  = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  $('#year').textContent = new Date().getFullYear();
+
+  /* Theme (shares the 'theme' key with index.html) */
+  const label = () => $('#themeLabel').textContent = root.dataset.theme === 'dark' ? 'Dark' : 'Light';
+  function toggleTheme() {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    label();
+  }
+  label();
+  $('#themeToggle').addEventListener('click', toggleTheme);
+  document.addEventListener('keydown', e => {
+    if (e.target.matches?.('input, textarea, select, [contenteditable]')) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 't') toggleTheme();
+  });
+
+  /* Scrollspy for the top nav */
+  const links = $$('[data-s]').map(a => ({ a, el: $('#' + a.dataset.s) }));
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.a.setAttribute('aria-current', String(l.el === e.target)));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  links.forEach(l => spy.observe(l.el));
+})();
+</script>
+</body>
+</html>

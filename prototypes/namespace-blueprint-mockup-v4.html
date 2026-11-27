@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>VCFA – Namespace blueprint v4 – admin / user views, profiles in blueprints (interactive lo-fi)</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.4 "Helvetica Neue",Arial,sans-serif;color:#222;background:#fff;display:flex;flex-direction:column}
+.nav{width:230px;background:#f2f2f2;border-right:1px solid #999;padding:10px;flex:none;overflow:auto}
+.hdr{background:#000;color:#fff;height:48px;flex:none;display:flex;align-items:center;padding:0 16px;gap:28px}
+.hdr .brand{font-weight:bold;font-size:14px;white-space:nowrap}
+.htabs{display:flex;height:100%;align-items:stretch}
+.htabs span{display:flex;align-items:center;padding:0 16px;color:#aaa;cursor:pointer;border-bottom:3px solid transparent}
+.htabs span:hover{color:#fff}
+.htabs span.on{color:#fff;font-weight:bold;border-bottom-color:#fff}
+.wrap{flex:1;display:flex;min-height:0}
+.nsel{position:relative;border:1.5px solid #333;background:#fff;padding:6px 8px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between;font-weight:bold}
+.nsel small{display:block;font-weight:normal;color:#777;font-size:10px}
+.dd{position:absolute;left:-1.5px;top:100%;width:calc(100% + 3px);background:#fff;border:1.5px solid #333;box-shadow:3px 3px 0 #bbb;z-index:20;font-weight:normal;max-height:300px;overflow:auto}
+.dd div{padding:6px 8px;border-bottom:1px solid #ddd}
+.dd div:hover{background:#e4e4e4}
+.dd .on{background:#d8d8d8;font-weight:bold}
+.grp{margin:12px 0 3px;font-size:10px;text-transform:uppercase;color:#777;letter-spacing:.5px}
+.item{padding:5px 8px;color:#444;cursor:pointer}
+.item:hover{background:#e2e2e2}
+.item.on{background:#cfcfcf;font-weight:bold;color:#000}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #bbb;padding:10px 20px 0}
+.tabs span{display:inline-block;margin-right:18px;padding-bottom:8px;color:#666}
+.tabs .on{border-bottom:3px solid #222;color:#000;font-weight:bold}
+.page{padding:18px 20px;flex:1;overflow:auto;position:relative}
+.page h2{margin:0 0 4px;font-size:18px}
+.crumb{color:#666;margin-bottom:10px}
+.crumb a{cursor:pointer;text-decoration:underline}
+.btn{display:inline-block;border:1.5px solid #333;padding:4px 12px;background:#fff;cursor:pointer;user-select:none}
+.btn:hover{background:#eee}
+.btn.p{background:#333;color:#fff}.btn.p:hover{background:#555}
+.btn.dis{opacity:.4;pointer-events:none}
+input,select{font:inherit;border:1.5px solid #333;padding:4px 8px;background:#fff}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}
+th{background:#eee}
+tr.click{cursor:pointer}tr.click:hover{background:#f0f0f0}
+.box{border:1.5px dashed #888;padding:10px;background:#fafafa;color:#666}
+.cards{display:flex;gap:12px;margin-top:12px}.cards .box{flex:1;height:120px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:30;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border:2px solid #222;box-shadow:6px 6px 0 #aaa;padding:16px;width:640px;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 10px}
+.row{margin:8px 0;display:flex;align-items:center;gap:10px}.row label{width:90px}
+.info{border:1.5px solid #666;padding:8px 10px;background:#f7f7f7;margin-top:10px}
+.info h4{margin:0 0 6px;font-size:12px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:3px 8px}.kv b{color:#555;font-weight:normal}
+.pill{display:inline-block;border:1px solid #555;border-radius:10px;padding:0 8px;margin:1px;font-size:11px;background:#fff}
+.warn{border:1.5px solid #a33;background:#fdeeee;padding:6px 8px;margin-top:8px;font-size:12px}
+.foot{text-align:right;margin-top:14px}
+.editor{display:flex;gap:10px;height:calc(100% - 70px);min-height:380px}
+.pal{width:140px;flex:none}.pal>div{border:1px solid #999;padding:6px 8px;margin-bottom:5px;background:#fff}
+.pal .ns{border:2px dashed #222;font-weight:bold;cursor:grab}
+.pal .ns.dis{opacity:.4;cursor:not-allowed}
+.canvas{flex:1;border:1.5px solid #888;position:relative;background:
+ repeating-linear-gradient(0deg,transparent,transparent 19px,#eee 20px),repeating-linear-gradient(90deg,#fff,#fff 19px,#eee 20px)}
+.canvas .hint{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);color:#999;text-align:center}
+.canvas.over{background-color:#f3f3f3;outline:3px dashed #333;outline-offset:-6px}
+.node{position:absolute;border:2px dashed #222;background:#fff;padding:8px 12px;width:200px;cursor:move;user-select:none}
+.node.sel{box-shadow:0 0 0 3px #bbb}
+.node small{display:block;color:#666}
+.props{width:260px;flex:none;overflow:auto}
+.props .kv{grid-template-columns:90px 1fr}
+.yaml{border:1.5px dashed #888;background:#fafafa;margin-top:8px;padding:6px 10px;font:11px monospace;white-space:pre;color:#444;max-height:90px;overflow:auto}
+.status{display:inline-block;border:1px solid #555;border-radius:10px;padding:0 8px;font-size:11px}
+.toast{position:fixed;right:20px;bottom:20px;background:#222;color:#fff;padding:10px 16px;z-index:50;display:none}
+.tag{font-size:11px;color:#666}
+.seg{display:flex;align-items:center;border:1.5px solid #888;border-radius:4px;overflow:hidden;font-size:12px;color:#ccc}
+.seg b{padding:4px 8px;font-weight:normal;color:#999;border-right:1px solid #666}
+.seg span{padding:4px 14px;cursor:pointer}
+.seg span:hover{color:#fff}
+.seg span.on{background:#fff;color:#000;font-weight:bold}
+.spacer{flex:1}
+.tgl{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:12px;color:#ccc;white-space:nowrap}
+.tgl i{width:30px;height:16px;border-radius:8px;background:#555;position:relative;display:inline-block;transition:.15s}
+.tgl i:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}
+.tgl.on{color:#fff}.tgl.on i{background:#e8b800}.tgl.on i:after{left:16px}
+.annot{border:1.5px solid #c9a300;background:#fff8d6;color:#4a3d00;padding:8px 12px;margin:0 0 12px;font-size:12px;line-height:1.5}
+.annot b{display:block;margin-bottom:2px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.annot ul{margin:4px 0 0;padding-left:18px}
+.term{width:1060px;max-width:96vw;height:80vh;background:#111;color:#d6d6d6;font:12px/1.5 Menlo,Consolas,monospace;display:flex;flex-direction:column;border:2px solid #222;box-shadow:6px 6px 0 #aaa}
+.term .tb{background:#333;color:#fff;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-family:"Helvetica Neue",Arial,sans-serif}
+.term .tb .btn{background:#555;color:#fff;border-color:#888;padding:1px 10px}
+.term .tm{flex:1;display:flex;min-height:0}
+.term .tl{flex:1;display:flex;flex-direction:column;min-width:0;padding:8px 10px}
+.term pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit}
+.term #tout{flex:1;overflow:auto}
+.term .pr{display:flex;gap:6px;align-items:center;border-top:1px solid #333;padding-top:6px}
+.term .pr input{flex:1;background:transparent;border:none;color:#fff;font:inherit;outline:none;padding:0}
+.term .tr{width:380px;border-left:1px solid #333;overflow:auto;padding:8px 0;flex:none;font-size:11px}
+.term .tr div{padding:2px 10px;cursor:pointer;color:#9a9a9a}
+.term .tr div:hover{background:#222}
+.term .tr .g{color:#e8b800;text-transform:uppercase;font-size:10px;letter-spacing:.5px;margin-top:6px;cursor:default}
+.term .tr .on{background:#2c3e2c;color:#fff}
+.term .dim{color:#888}.term .ok{color:#7fd67f}.term .cm{color:#fff}
+
+</style></head><body>
+
+<div class="hdr"><div class="brand">VMware Cloud Foundation Automation</div><div class="htabs" id="tabs"></div><span class="spacer"></span><div class="seg" id="seg"><b>View as</b><span data-r="admin" onclick="setRole('admin')">Admin view</span><span data-r="user" onclick="setRole('user')">User view</span></div><div class="tgl" id="atgl" onclick="state.annot=!state.annot;render()"><i></i>Show annotations</div><div id="who">admin@org ▾</div></div>
+<div class="wrap">
+<div class="nav" id="nav"></div>
+<div class="main">
+  <div class="page" id="page"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="overlay"></div>
+
+<script>
+/* ---------- data ---------- */
+const PROFILES = [
+ {id:'sp-dev',owner:'requestor',by:'admin',name:'Dev sandbox',desc:'Standard dev namespace for a team.',vpcs:['vpc-dev-01'],subnets:{'vpc-dev-01':'10.20.0.0/24'},classes:['best-effort-small','guaranteed-medium'],pool:{cpu:20,mem:64,sto:1},max:5,res:{cpu:10,mem:32,sto:0.5},inst:{vms:12,k8s:1,pods:100}},
+ {id:'sp-small',owner:'requestor',by:'admin',name:'Small experiment',desc:'Lightweight namespace for quick experiments.',vpcs:['vpc-dev-02'],subnets:{'vpc-dev-02':'10.30.0.0/24'},classes:['best-effort-small'],pool:{cpu:10,mem:32,sto:0.5},max:2,res:{cpu:5,mem:16,sto:0.25},inst:{vms:6,k8s:0,pods:50}},
+ {id:'sp-egress',owner:'nsadmin',by:'admin',name:'Team with shared egress',desc:'Dev namespace that can also reach the shared egress network.',vpcs:['vpc-dev-01','vpc-shared-egress'],subnets:{'vpc-dev-01':'10.20.1.0/24','vpc-shared-egress':'10.40.0.0/24'},classes:['best-effort-small','guaranteed-medium'],pool:{cpu:16,mem:48,sto:1},max:3,res:{cpu:8,mem:24,sto:0.5},inst:{vms:8,k8s:1,pods:80}},
+ {id:'sp-nested',owner:'orgadmin',by:'admin',name:'Nested sandbox',desc:'Tiny namespace; small enough to be attached to namespaces created by other profiles.',vpcs:['vpc-dev-01'],subnets:{'vpc-dev-01':'10.20.2.0/26'},classes:['best-effort-small'],pool:{cpu:4,mem:12,sto:0.2},max:2,res:{cpu:2,mem:6,sto:0.1},inst:{vms:3,k8s:0,pods:20}},
+];
+const NS = [
+ {name:'ns-platform', groups:['platform-admins'], region:'us-west-1', nsClass:'large', labels:[{k:'env',v:'shared'}], vpcs:['vpc-core'], res:{cpu:100,mem:512,sto:10}, inst:{vms:200,k8s:10,pods:2000}, classes:['best-effort-small','guaranteed-medium','guaranteed-large'], users:20, profiles:[], used:{}},
+ {name:'ns-dev-team-a', groups:['dev-team-a'], region:'us-west-1', nsClass:'medium', labels:[{k:'env',v:'dev'},{k:'team',v:'a'}], vpcs:['vpc-dev-01','vpc-shared-egress'], res:{cpu:40,mem:128,sto:2}, inst:{vms:50,k8s:3,pods:500}, classes:['best-effort-small','guaranteed-medium'], users:12, profiles:['sp-dev','sp-egress'], used:{'sp-dev':2}},
+ {name:'ns-dev-team-b', groups:['dev-team-b'], region:'eu-central-1', nsClass:'small', labels:[{k:'env',v:'dev'},{k:'team',v:'b'}], vpcs:['vpc-dev-02'], res:{cpu:20,mem:64,sto:1}, inst:{vms:25,k8s:1,pods:250}, classes:['best-effort-small'], users:6, profiles:['sp-small','sp-dev'], used:{'sp-small':1}},
+ {name:'ns-prod-shared', groups:['prod-ops'], region:'us-east-1', nsClass:'large', labels:[{k:'env',v:'prod'}], vpcs:['vpc-prod'], res:{cpu:80,mem:256,sto:8}, inst:{vms:120,k8s:6,pods:1200}, classes:['guaranteed-medium','guaranteed-large'], users:9, profiles:[], used:{}},
+];
+let state = {
+  annot:false,role:'admin',
+  scope:'All namespaces', page:'overview', open:false,
+  blueprints:[
+    {id:1,name:'web-stack',by:'user',published:{org:false,ns:[]},updated:'2d ago',nodes:[]},
+    {id:2,name:'db-tier',by:'admin',published:{org:false,ns:[]},updated:'1w ago',nodes:[]},
+    {id:3,name:'org-sandbox',by:'admin',pubBp:true,pubCat:true,published:{org:true,ns:[]},updated:'3d ago',version:1,nodes:[{id:1001,name:'org-sandbox-01',users:[],x:60,y:60}]},
+    {id:4,name:'team-env',by:'user',pubBp:true,pubCat:true,published:{org:false,ns:['ns-dev-team-a','ns-dev-team-b']},updated:'5d ago',version:2,nodes:[{id:1002,name:'team-env-01',users:['dev-team-a'],x:60,y:60}]},
+  ],
+  deployments:[], current:null, selNode:null, seq:1,
+};
+const $ = s=>document.querySelector(s);
+const getNS = n=>NS.find(x=>x.name===n);
+const USER_GROUPS=['dev-team-a','dev-team-b'];
+const mine=n=>!!n&&((n.groups||[]).some(g=>USER_GROUPS.includes(g)));
+const isVis=nm=>state.role==='admin'||mine(getNS(nm));
+const visibleNS=()=>NS.filter(n=>isVis(n.name));
+const canEdit=b=>state.role==='admin'||b.by==='user';
+const OWN={requestor:'Requestor',nsadmin:'Namespace admin',orgadmin:'Org admin'};
+const ownText=(p,ns)=>p.owner==='requestor'?'The requestor':p.owner==='nsadmin'?'Admins of '+ns:'Organization admins';
+const manageDep=d=>state.role==='admin'||(d.ownerKey==='requestor'&&d.by==='user');
+function hostInfo(n,b){
+  if(n.cr)return {ok:false,cr:true,why:'Created from a blueprint – cannot have profiles'};
+  if(!can(n))return {ok:false,why:'No self-service profile attached'};
+  const free=freeProfiles(n).reduce((a,p)=>a+freeP(n,p),0);
+  return free>=Math.max(1,b.nodes.length)?{ok:true,free}:{ok:false,why:'Profile capacity reached'};
+}
+const hostChoices=b=>visibleNS().filter(n=>hostInfo(n,b).ok).map(n=>n.name);
+const bpDraft=b=>!((b.pubBp||b.pubCat)&&(b.published.org||b.published.ns.length));
+const bpVisible=b=>{
+  const admin=state.role==='admin',a=b.published,own=admin||b.by==='user';
+  if(bpDraft(b))return own;
+  if(!own&&!(b.pubBp&&(a.org||a.ns.some(isVis))))return false;
+  return state.scope==='All namespaces'||a.org||a.ns.includes(state.scope);
+};
+const getP = id=>PROFILES.find(p=>p.id===id);
+const nsProfiles = n=>((n&&n.profiles)||[]).map(getP).filter(Boolean);
+const can = n=>nsProfiles(n).length>0;
+const usedP = (n,id)=>(n.used||{})[id]||0;
+const freeP = (n,p)=>p.max-usedP(n,p.id);
+const freeProfiles = n=>nsProfiles(n).filter(p=>freeP(n,p)>0);
+const totUsed = n=>Object.values(n.used||{}).reduce((a,b)=>a+b,0);
+const totMax = n=>nsProfiles(n).reduce((a,p)=>a+p.max,0);
+const pickProfile = (b,n)=>{const f=freeProfiles(n);return f.find(p=>p.id===b.useProfile)||f[0]||nsProfiles(n)[0]};
+const profRow=(p,on,fn)=>`<label class="info" style="display:block;margin-top:6px"><input type="checkbox" ${on?'checked':''} onchange="${fn}"> <b>${p.name}</b> <span class="tag">up to ${p.max} namespaces · pool ${p.pool.cpu} GHz / ${p.pool.mem} GiB / ${p.pool.sto} TiB · each ${p.res.cpu} GHz / ${p.res.mem} GiB / ${p.inst.vms} VMs</span><br>${pills(p.vpcs)}</label>`;
+const pills = a=>a.map(x=>`<span class="pill">${x}</span>`).join('');
+const ORG_PAGES=['subscriptions','libs'];
+const inScope = n=>ORG_PAGES.includes(state.page)||((state.scope==='All namespaces'||state.scope===n)&&isVis(n));
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+const MANAGE=['namespaces','nsclasses','regions','policies','vpcs','iam'];
+function go(p){state.page=p;state.open=false;render()}
+function setRole(r){
+  state.role=r;state.open=false;closeDlg();
+  if(r==='user'){
+    if(state.scope!=='All namespaces'&&!isVis(state.scope))state.scope='All namespaces';
+    if(MANAGE.includes(state.page)&&state.page!=='namespaces')state.page='namespaces';
+    if(state.page==='editor')state.page='blueprints';
+    if(['hub','libs','subscriptions'].includes(state.page))state.page='overview';
+  }
+  render();
+}
+function setTab(t){go(t==='manage'?'namespaces':'overview')}
+
+/* ---------- sidenav ---------- */
+function renderNav(){
+  const mg=MANAGE.includes(state.page);
+  $('#tabs').innerHTML=['Build','Manage'].map(t=>`<span class="${(t==='Manage')===mg?'on':''}" onclick="setTab('${t.toLowerCase()}')">${t}</span>`).join('');
+  const items=(g,l)=>`<div class="grp">${g}</div>`+l.map(([k,t])=>k==='-'?'<div style="border-top:1px solid #aaa;margin:6px 4px"></div>':`<div class="item ${state.page===k||(k==='blueprints'&&state.page==='editor')?'on':''}" onclick="go('${k}')">${t}</div>`).join('');
+  const org=ORG_PAGES.includes(state.page);
+  const sel=mg?'':org?`<div class="nsel" style="background:#eee;color:#777;cursor:default;border-color:#999" title="This page always shows the whole organization">
+   <span><small>Namespace</small>All namespaces<br><span class="pill" style="font-size:10px;font-weight:normal;color:#555;background:#d6d6d6;border-color:#bbb;margin:3px 0 0">organization scoped</span></span></div>`:`<div class="nsel" onclick="state.open=!state.open;renderNav()">
+   <span><small>Namespace</small>${state.scope}</span><span>${state.open?'▴':'▾'}</span>
+   ${state.open?`<div class="dd" onclick="event.stopPropagation()">
+     <div class="${state.scope==='All namespaces'?'on':''}" onclick="setScope('All namespaces')">${state.scope==='All namespaces'?'✓ ':''}All namespaces</div>
+     ${visibleNS().map(n=>`<div class="${state.scope===n.name?'on':''}" onclick="setScope('${n.name}')">${n.name}</div>`).join('')}
+   </div>`:''}
+  </div>`;
+  $('#nav').innerHTML=sel
+  + (mg
+    ? (state.role==='admin'
+      ? items('Manage & Govern',[['namespaces','Namespaces'],['nsclasses','Classes and Profiles'],['regions','Regions'],['policies','Policies']])
+        + items('Networking',[['vpcs','VPCs & Subnets']])
+        + items('Access',[['iam','Identity & Access']])
+      : items('Manage',[['namespaces','Namespaces']]))
+    : items('Build & Deploy',[['overview','Overview'],['blueprints','Blueprints'],['catalog','Catalog'],['deployments','Deployments'],...(state.role==='admin'?[['hub','Content Hub'],['libs','Content Libraries'],['subscriptions','Subscriptions']]:[]),['-'],['services','Services']]));
+}
+function setScope(s){state.scope=s;state.open=false;render()}
+
+/* ---------- pages ---------- */
+function pgOverview(){
+  const bp=state.blueprints.filter(bpVisible), dp=state.deployments.filter(d=>inScope(d.ns));
+  return `<h2>Build overview</h2><div class="crumb">Scope: ${state.scope}</div>
+  <div class="cards"><div class="box"><b>Blueprints</b><br>${bp.length} in scope<br><br><span class="btn" onclick="go('blueprints')">Go to Blueprints</span></div>
+  <div class="box"><b>Deployments</b><br>${dp.length} in scope<br><br><span class="btn" onclick="go('deployments')">Go to Deployments</span></div></div>`;
+}
+function pgBlueprints(){
+  const bp=state.blueprints.filter(bpVisible),admin=state.role==='admin';
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><h2>Blueprints</h2><span class="btn p" onclick="openNew()">+ New</span></div>
+  <div class="crumb">Scope: ${state.scope} · blueprints published to the whole organization are always shown · ${admin?'you can edit all blueprints':'you can edit the blueprints you created'}</div>
+  <table><tr><th>Name</th><th>Created by</th><th>Published to</th><th>Published as</th><th>Version</th><th>Last updated</th></tr>
+  ${bp.map(b=>`<tr class="click" onclick="openBp(${b.id})"><td>${b.name}</td><td>${b.by==='admin'?'Org admin':'User'}</td><td>${b.published.org?'<span class="pill">Entire organization</span>':b.published.ns.length?pills(b.published.ns):'<span class="tag">Not published (draft)</span>'}</td><td>${bpDraft(b)?'—':(b.pubBp?'<span class="pill">Blueprint</span>':'')+(b.pubCat?'<span class="pill">Catalog item</span>':'')}</td><td>${b.version?'v'+b.version:'—'}</td><td>${b.updated}</td></tr>`).join('')||'<tr><td colspan=6 class="tag">No blueprints in this namespace.</td></tr>'}</table>`;
+}
+const CATALOG=[
+ {name:'team-sandbox',title:'Team sandbox namespace',type:'Namespace',ns:'ns-dev-team-a',desc:'Isolated namespace with team networking and limits.'},
+ {name:'dev-env-small',title:'Small dev namespace',type:'Namespace',ns:'ns-dev-team-b',desc:'Lightweight namespace for quick experiments.'},
+ {name:'ubuntu-vm',title:'Ubuntu 24.04 VM',type:'Virtual Machine',ns:'ns-dev-team-a',avail:['ns-dev-team-a','ns-dev-team-b','ns-prod-shared'],desc:'Single VM from the org content library.'},
+ {name:'web-stack',title:'Web stack',type:'Blueprint',ns:'ns-dev-team-a',avail:['ns-dev-team-a','ns-dev-team-b'],desc:'Load balancer, two web VMs and a database VM.'},
+ {name:'postgres-db',title:'PostgreSQL database',type:'Database',ns:'ns-prod-shared',avail:['ns-prod-shared','ns-dev-team-a'],desc:'Managed PostgreSQL instance.'},
+ {name:'k8s-small',title:'Kubernetes cluster (small)',type:'K8s Cluster',ns:'ns-dev-team-b',avail:['ns-dev-team-b','ns-dev-team-a'],desc:'3-node VKS cluster.'},
+];
+function pgCatalog(){
+  const pub=state.blueprints.filter(b=>b.pubCat&&b.version&&(b.published.org||b.published.ns.some(inScope)));
+  const l=CATALOG.filter(c=>(c.avail||[c.ns]).some(inScope));
+  return `<h2>Catalog</h2><div class="crumb">Scope: ${state.scope} · published blueprints and items</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px">
+  ${pub.map(b=>`<div class="box" style="background:#fff;display:flex;flex-direction:column;gap:6px;min-height:170px">
+    <div style="height:40px;border:1px solid #bbb;display:flex;align-items:center;justify-content:center;color:#999">[icon]</div>
+    <b style="color:#222">${b.name}</b><span class="pill" style="align-self:flex-start">Blueprint · creates namespace</span>
+    <span class="tag">Published to: ${b.published.org?'entire organization':b.published.ns.join(', ')} · v${b.version}</span>
+    <span class="tag">Created with a self-service profile of the requesting namespace</span><span class="spacer"></span>
+    <span class="btn p" style="align-self:flex-start" onclick="requestPublished(${b.id})">Request</span></div>`).join('')}
+  ${l.map(c=>{const n=getNS(c.ns),isNS=c.type==='Namespace',full=isNS&&!freeProfiles(n).length;
+   return `<div class="box" style="background:#fff;display:flex;flex-direction:column;gap:6px;min-height:170px">
+    <div style="height:40px;border:1px solid #bbb;display:flex;align-items:center;justify-content:center;color:#999">[icon]</div>
+    <b style="color:#222">${c.title}</b><span class="pill" style="align-self:flex-start">${c.type}</span>
+    <span>${c.desc}</span><span class="tag">${c.avail?'Available in: '+c.avail.filter(isVis).join(', '):'Namespace: '+c.ns}</span><span class="spacer"></span>
+    ${full?`<span class="tag">${!can(n)?'No self-service profile attached':'Profile capacity reached'}</span>`:''}
+    <span class="btn p ${full?'dis':''}" style="align-self:flex-start" onclick="requestItem('${c.name}')">Request</span></div>`}).join('')||'<div class="tag">No catalog items in this namespace.</div>'}</div>`;
+}
+function beginDeploy(b,ok,cat=true){
+  const ch=state.scope==='All namespaces'?ok:ok.filter(p=>p===state.scope);
+  if(!ch.length){toast('No namespace with free capacity can request this');return}
+  D={kind:'bp',name:b.name,ns:ch[0],choices:ch,nodes:b.nodes,fromCatalog:cat,inherit:false,dname:null};
+  openDeploy();
+}
+function requestPublished(id){
+  const b=state.blueprints.find(x=>x.id===id);
+  const cand=b.published.org?visibleNS().map(n=>n.name):b.published.ns.filter(isVis);
+  beginDeploy(b,cand.filter(nm=>hostInfo(getNS(nm),b).ok));
+}
+function requestItem(name){
+  const c=CATALOG.find(x=>x.name===name);
+  if(c.type!=='Namespace'){
+    const ok=(c.avail||[c.ns]).filter(isVis),ch=state.scope==='All namespaces'?ok:ok.filter(p=>p===state.scope);
+    if(!ch.length){toast('Not available in the selected namespace');return}
+    D={kind:'sw',name:c.name,title:c.title,type:c.type,ns:ch[0],choices:ch,dname:null};openDeploy();return;
+  }
+  const n=getNS(c.ns),f=freeProfiles(n)[0];
+  if(!f){toast('No free profile capacity');return}
+  D={kind:'item',name:c.name,ns:c.ns,nodes:[mkNode(`${c.name}-${String(totUsed(n)+1).padStart(2,'0')}`,n,{users:[]})],prof:f.id,fromCatalog:true,inherit:false,dname:null};
+  openDeploy();
+}
+function pgDeployments(){
+  const dp=state.deployments.filter(d=>inScope(d.ns));
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><h2>Deployments</h2><span class="btn" onclick="openTerm(-1)">&gt;_ Open terminal</span></div>
+  <table><tr><th>Name</th><th>Blueprint</th><th>Requested in</th><th>Creates</th><th>Owner</th><th>Status</th><th>Lease</th><th></th></tr>
+  ${dp.map(d=>{const i=state.deployments.indexOf(d);return `<tr class="click" onclick="openDep(${i})"><td>${d.name}</td><td>${d.bp}</td><td>${d.ns}</td><td>${d.creates}</td><td>${d.owner}</td><td><span class="status">${d.status}</span></td><td>${leaseCell(d)}</td><td><span class="btn ${d.status==='In progress'||!manageDep(d)?'dis':''}" onclick="event.stopPropagation();askDel(${i})">Delete</span></td></tr>`}).join('')||'<tr><td colspan=8 class="tag">No deployments yet.</td></tr>'}</table>`;
+}
+function pgNamespaces(){
+  const l=visibleNS(),admin=state.role==='admin';
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><h2>${admin?'Namespaces':'My namespaces'}</h2>${admin?'<span class="btn p" onclick="openWz()">+ New</span>':''}</div><div class="crumb">${admin?'Manage &amp; Govern › Namespaces':'Manage › Namespaces you have access to – read-only list, namespaces are created by admins or through catalog requests'}</div>
+  <table><tr><th>Name</th><th>Region</th><th>Self-service profiles</th><th>Namespaces created</th><th>VPCs</th><th>Users / groups</th><th>Labels</th><th></th></tr>
+  ${l.map(n=>`<tr><td>${n.name}</td><td>${n.region||'us-west-1'}</td><td>${can(n)?pills(nsProfiles(n).map(p=>p.name)):'—'}</td><td>${can(n)?totUsed(n)+' / '+totMax(n):'—'}</td><td>${pills(n.vpcs)}</td><td>${(n.groups||[]).length?pills(n.groups):n.users}</td><td>${(n.labels||[]).map(l=>`<span class="pill">${l.k}=${l.v}</span>`).join('')||'—'}</td><td>${nsDelCell(n)}</td></tr>`).join('')}</table>`;
+}
+function nsDelCell(n){
+  if(!n.cr)return '';
+  const i=state.deployments.findIndex(d=>d.name===n.cr),d=state.deployments[i];
+  if(!d)return '';
+  const ok=manageDep(d)&&d.status!=='In progress';
+  return `<span class="btn ${ok?'':'dis'}" title="${manageDep(d)?'Deletes deployment '+d.name+' and the namespaces it created':'Owned by '+d.owner.toLowerCase()+' – only they can delete it'}" onclick="askDel(${i})">Delete</span>`;
+}
+
+/* ---------- New namespace wizard (admin) ---------- */
+const VPCS={'vpc-core':'10.0.0.0/16','vpc-dev-01':'10.20.0.0/16','vpc-dev-02':'10.30.0.0/16','vpc-shared-egress':'10.40.0.0/16','vpc-prod':'10.50.0.0/16'};
+const GROUPS=['platform-admins','dev-team-a','dev-team-b','prod-ops','qa'];
+const CLASSES=['best-effort-small','guaranteed-medium','guaranteed-large'];
+const STEPS=['General','Resources','Access','Networking','Self-service'];
+let wz=null;
+function openWz(){
+  if(state.role!=='admin')return;
+  wz={step:0,name:'',region:'us-west-1',cpu:40,mem:128,sto:2,vms:50,k8s:3,pods:500,classes:['best-effort-small'],groups:[],vpcs:[],
+   nsClass:'medium',labels:[{k:'',v:''}],annots:[{k:'',v:''}],profiles:[]};
+  renderWz();
+}
+function wzSet(k,v){wz[k]=v;}
+function kvEd(t,title,ph){return `<div style="margin-top:12px"><b>${title}</b>${wz[t].map((e,i)=>`<div class="row" style="margin:4px 0"><input style="width:200px" placeholder="${ph[0]}" value="${e.k}" oninput="wz.${t}[${i}].k=this.value"> = <input style="width:260px" placeholder="${ph[1]}" value="${e.v}" oninput="wz.${t}[${i}].v=this.value"> <span class="btn" onclick="wz.${t}.splice(${i},1);renderWz()">✕</span></div>`).join('')}<span class="btn" onclick="wz.${t}.push({k:'',v:''});renderWz()">+ Add</span></div>`}
+function wzTog(k,v){const a=wz[k],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);
+  renderWz()}
+function wzOk(){return wz.step===0?!!wz.name:true}
+function wzBody(){
+  const s=wz.step,inp=(k,w=80)=>`<input type="number" style="width:${w}px" value="${wz[k]}" oninput="wzSet('${k}',+this.value)">`;
+  const chk=(k,v)=>`<label style="display:block"><input type="checkbox" ${wz[k].includes(v)?'checked':''} onchange="wzTog('${k}','${v}')"> ${v}</label>`;
+  if(s===0)return `<div class="row"><label>Name</label><input style="width:260px" value="${wz.name}" placeholder="e.g. ns-dev-team-c" oninput="wzSet('name',this.value);$('#wzn').classList.toggle('dis',!this.value)"></div>
+   <div class="row"><label>Region</label><select style="width:260px" onchange="wzSet('region',this.value)">${['us-west-1','us-east-1','eu-central-1'].map(r=>`<option ${r===wz.region?'selected':''}>${r}</option>`).join('')}</select></div>
+   <div class="tag">Region = where the namespace is deployed.</div>
+   ${kvEd('labels','Labels',['key e.g. team','value e.g. a'])}${kvEd('annots','Annotations',['key e.g. owner-email','value'])}`;
+  if(s===1)return `<div class="kv"><b>Namespace class</b><span><select onchange="wzSet('nsClass',this.value)">${['small','medium','large'].map(c=>`<option ${c===wz.nsClass?'selected':''}>${c}</option>`).join('')}</select></span><b>CPU (GHz)</b><span>${inp('cpu')}</span><b>Memory (GiB)</b><span>${inp('mem')}</span><b>Storage (TiB)</b><span>${inp('sto')}</span>
+   <b>VM limit</b><span>${inp('vms')}</span><b>K8s clusters</b><span>${inp('k8s')}</span><b>Pods</b><span>${inp('pods')}</span><b>Classes</b><span>${CLASSES.map(c=>chk('classes',c)).join('')}</span></div>`;
+  if(s===2)return `<b>Groups with access</b><div style="margin-top:6px">${GROUPS.map(g=>chk('groups',g)).join('')}</div><div class="tag" style="margin-top:6px">These users are also copied to any namespaces.</div>`;
+  if(s===3)return `<b>VPCs exposed to this namespace</b><div style="margin-top:6px">${Object.keys(VPCS).map(v=>`<label style="display:block"><input type="checkbox" ${wz.vpcs.includes(v)?'checked':''} onchange="wzTog('vpcs','${v}')"> ${v} <span class="tag">${VPCS[v]}</span></label>`).join('')}</div>`;
+  return `<b>Self-service profiles</b>
+   <div class="tag" style="margin:2px 0 6px">Optional. Attach one or more profiles to let users of this namespace create their own namespaces (for example by requesting a catalog item). Profiles are defined in Manage › Classes and Profiles › Self-service profiles.</div>
+   ${PROFILES.map(p=>profRow(p,wz.profiles.includes(p.id),`wzTog('profiles','${p.id}')`)).join('')}`;
+}
+function renderWz(){
+  const last=wz.step===STEPS.length-1;
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:720px"><h3>New namespace</h3>
+   <div class="tabs" style="border-bottom:1px solid #bbb;margin-bottom:12px">${STEPS.map((t,i)=>`<span class="${i===wz.step?'on':''}" style="cursor:pointer" onclick="wz.step=${i};renderWz()">${i+1}. ${t}</span>`).join('')}</div>
+   ${mAnnot("wz"+wz.step)}<div style="min-height:230px">${wzBody()}</div>
+   <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span>
+    ${wz.step?`<span class="btn" onclick="wz.step--;renderWz()">Back</span>`:''}
+    ${last?`<span class="btn p" onclick="createNS()">Create</span>`:`<span class="btn p ${wzOk()?'':'dis'}" id="wzn" onclick="wz.step++;renderWz()">Next</span>`}</div></div></div>`;
+}
+function createNS(){
+  if(!wz.name){wz.step=0;renderWz();return}
+  const prof=wz.profiles.filter(id=>getP(id));
+  NS.push({name:wz.name,region:wz.region,nsClass:wz.nsClass,vpcs:[...wz.vpcs],res:{cpu:wz.cpu,mem:wz.mem,sto:wz.sto},inst:{vms:wz.vms,k8s:wz.k8s,pods:wz.pods},
+   classes:[...wz.classes],groups:[...wz.groups],users:wz.groups.length*4,labels:wz.labels.filter(e=>e.k),annotations:wz.annots.filter(e=>e.k),profiles:prof,used:{}});
+  closeDlg();toast('Namespace '+wz.name+' created');render();
+}
+function pgStub(t){return `<h2>${t}</h2><div class="box" style="margin-top:12px;height:200px">Placeholder – not part of this flow.</div>`}
+
+/* ---------- New blueprint dialog ---------- */
+let dlg={name:''};
+function openNew(){dlg={name:''};renderNew()}
+function renderNew(){
+  const admin=state.role==='admin';
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:540px"><h3>New blueprint</h3>${mAnnot("newBp")}
+   <div class="row"><label>Name</label><input id="bpname" style="width:300px" value="${dlg.name}" oninput="dlg.name=this.value;chk()" placeholder="e.g. team-a-sandbox"></div>
+   <div class="info">A blueprint has no scope. Design it first, then use <b>Publish</b> to share it: ${admin?'to the <b>entire organization</b> or to <b>selected namespaces</b>.':'to <b>your own namespaces</b> only.'}</div>
+   <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> <span class="btn p ${dlg.name?'':'dis'}" id="create" onclick="createBp()">Create</span></div></div></div>`;
+  if(dlg.name){const i=$('#bpname');i.focus();i.setSelectionRange(99,99)}
+}
+function chk(){$('#create').classList.toggle('dis',!dlg.name)}
+function closeDlg(){$('#overlay').innerHTML=''}
+function createBp(){
+  if(!dlg.name)return;
+  const b={id:Date.now(),name:dlg.name,by:state.role,pubBp:false,pubCat:false,published:{org:false,ns:[]},updated:'just now',nodes:[]};
+  state.blueprints.push(b);closeDlg();openBp(b.id);
+}
+function openBp(id){state.current=state.blueprints.find(b=>b.id===id);state.selNode=null;go('editor')}
+
+/* ---------- editor ---------- */
+function pgEditor(){
+  const b=state.current,ro=!canEdit(b),ready=b.nodes.length;
+  return `<div class="crumb"><a onclick="go('blueprints')">Blueprints</a> › <b>${b.name}</b> <span class="pill">Created by ${b.by==='admin'?'org admin':'user'}</span> <span class="pill">${b.published.org?'Published: entire organization':b.published.ns.length?'Published: '+b.published.ns.join(', '):'Draft – not published'}</span></div>
+  <div style="display:flex;justify-content:flex-end;gap:6px;margin:-26px 0 8px"><span class="btn ${ro?'dis':''}" onclick="toast('Saved')">Save</span><span class="btn ${ready&&!ro?'':'dis'}" onclick="openPublish()">Publish</span><span class="btn p ${ready?'':'dis'}" onclick="deployFromEditor()">Deploy</span></div>
+  ${ro?'<div class="warn" style="margin:0 0 8px">This blueprint was created by an org admin. You can request it from the catalog, but only an admin can edit or publish it.</div>':''}
+  <div class="editor">
+   <div class="pal"><b>Resources</b><div style="margin-top:5px">Virtual Machine</div><div>Network</div><div>Disk</div><div>Load Balancer</div>
+     <div class="ns ${ro?'dis':''}" ${ro?'':'draggable="true" ondragstart="event.dataTransfer.setData(\'t\',\'ns\')"'}>⠿ Namespace</div><div>K8s Cluster</div></div>
+   <div class="canvas" id="canvas" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropNS(event)">
+     ${b.nodes.length?'':'<div class="hint">Drag a <b>Namespace</b> here</div>'}
+     ${b.nodes.map(x=>`<div class="node ${x.id===state.selNode?'sel':''}" style="left:${x.x}px;top:${x.y}px" onmousedown="startMove(event,${x.id})"><b>Namespace</b><small>in the requesting namespace</small><small class="nm">${x.name}</small></div>`).join('')}
+   </div>
+   <div class="props" ${ro?'style="pointer-events:none;opacity:.75"':''}>${(()=>{const sel=b.nodes.find(x=>x.id===state.selNode);return sel?propsPanel(sel):'<div class="box">Select a node to see its properties.</div>'})()}</div>
+  </div>
+  <div class="yaml">${yaml(b)}</div>`;
+}
+function propsPanel(x){
+  return `<div class="info"><h4>Namespace · properties</h4><div class="kv">
+   <b>Name</b><span><input style="width:130px" value="${x.name}" oninput="nodeName(this.value)"></span>
+   <b>Users</b><span>${GROUPS.map(g=>`<label style="display:block"><input type="checkbox" ${(x.users||[]).includes(g)?'checked':''} onchange="nodeGrp('${g}')"> ${g}</label>`).join('')}<span class="tag">Defined by this blueprint.</span></span>
+   <b>Created with</b><span>A self-service profile of the requesting namespace (chosen at deploy)</span></div></div>
+   <div class="tag" style="margin-top:6px">Networks, classes, limits and owner come from that profile. The created namespace cannot have self-service profiles of its own. <a style="cursor:pointer;text-decoration:underline" onclick="delNode(${x.id})">Remove node</a></div>`;
+}
+function yaml(b){
+  return b.nodes.length?'resources:\n'+b.nodes.map(x=>`  ${x.name}:\n    type: Namespace\n    properties:\n      users: [${(x.users||[]).join(', ')}]\n      createdWithProfile: <profile of the requesting namespace>`).join('\n'):'# empty blueprint';
+}
+const mkNode=(name,n,extra={})=>({id:Date.now()+Math.random(),name,users:[...((n&&n.groups)||[])],...extra});
+function deployFromEditor(){beginDeploy(state.current,hostChoices(state.current),false)}
+function curNode(){return state.current.nodes.find(n=>n.id===state.selNode)}
+function nodeGrp(g){const x=curNode();x.users=x.users||[];const i=x.users.indexOf(g);i<0?x.users.push(g):x.users.splice(i,1);render()}
+function dropNS(e){
+  e.preventDefault();$('#canvas').classList.remove('over');
+  if(e.dataTransfer.getData('t')!=='ns'||!canEdit(state.current))return;
+  const r=$('#canvas').getBoundingClientRect(),b=state.current;
+  const nd=mkNode(`${b.name}-${String(b.nodes.length+1).padStart(2,'0')}`,null,{x:Math.max(0,e.clientX-r.left-100),y:Math.max(0,e.clientY-r.top-30)});
+  b.nodes.push(nd);state.selNode=nd.id;render();
+}
+function nodeName(v){const x=curNode();x.name=v;$('.yaml').textContent=yaml(state.current);document.querySelector('.node.sel .nm').textContent=v}
+function delNode(id){const b=state.current;b.nodes=b.nodes.filter(n=>n.id!==id);state.selNode=null;render()}
+function startMove(e,id){
+  state.selNode=id;const b=state.current,x=b.nodes.find(n=>n.id===id),sx=e.clientX-x.x,sy=e.clientY-x.y;
+  const el=e.currentTarget;let moved=false;
+  const mv=ev=>{moved=true;x.x=Math.max(0,ev.clientX-sx);x.y=Math.max(0,ev.clientY-sy);el.style.left=x.x+'px';el.style.top=x.y+'px'};
+  const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);render()};
+  document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
+}
+
+/* ---------- deploy ---------- */
+let D=null;
+function uniqNames(nodes){
+  const taken=new Set(NS.map(n=>n.name)),out=[];
+  nodes.forEach(x=>{let nm=x.name;if(taken.has(nm)){const base=nm.replace(/-\d+$/,'');let i=1;do{nm=base+'-'+String(i++).padStart(2,'0')}while(taken.has(nm))}taken.add(nm);out.push(nm)});
+  return out;
+}
+const effUsers=(x,d,n)=>d.inherit?[...new Set([...(x.users||[]),...(n.groups||[])])]:(x.users||[]);
+function setDeployProf(v){D.prof=v;openDeploy()}
+function openDeploy(){
+  if(D.kind==='sw'){
+    const n=getNS(D.ns);
+    $('#overlay').innerHTML=`<div class="scrim"><div class="modal"><h3>Request ${D.title}</h3>${mAnnot("deploySw")}
+     <div class="row"><label>Name</label><input id="dname" style="width:300px" value="${D.dname||D.name+'-deployment'}" oninput="D.dname=this.value"></div>
+     <div class="row"><label>Deploy to</label><select style="width:300px" onchange="D.ns=this.value;openDeploy()">${D.choices.map(x=>`<option ${x===D.ns?'selected':''}>${x}</option>`).join('')}</select></div>
+     <div class="tag" style="margin:-4px 0 4px 100px">${D.choices.length>1?'Available in '+D.choices.length+' of your namespaces – choose which one to deploy it to.':'Available in this namespace only.'}</div>
+     <div class="info"><h4>Summary – what will be created</h4><div class="kv"><b>Item</b><span>${D.title} <span class="pill">${D.type}</span></span><b>Namespace</b><span>${n.name} · region ${n.region||'us-west-1'}</span>
+      <b>Networks</b><span>${pills(n.vpcs)}</span><b>Classes</b><span>${pills(n.classes)}</span>
+      <b>Counts against</b><span>CPU ${n.res.cpu} GHz · Memory ${n.res.mem} GiB · ${n.inst.vms} VM limit of ${n.name}</span><b>Owner</b><span>The requestor</span></div></div>
+     <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> <span class="btn p" onclick="doDeploy()">Deploy</span></div></div></div>`;
+    return;
+  }
+  const n=getNS(D.ns),names=uniqNames(D.nodes),free=freeProfiles(n);
+  if(!free.some(p=>p.id===D.prof))D.prof=(free[0]||{}).id;
+  const P=getP(D.prof),cnt=D.nodes.length;
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal"><h3>Deploy ${D.name}</h3>${mAnnot("deploy")}
+   <div class="row"><label>Name</label><input id="dname" style="width:300px" value="${D.dname||D.name+'-deployment'}" oninput="D.dname=this.value"></div>
+   ${D.fromCatalog?`<div class="row"><label></label><label><input type="checkbox" ${D.inherit?'checked':''} onchange="D.inherit=this.checked;openDeploy()"> Inherit users from ${n.name} ${pills(n.groups||[])}</label></div><div class="tag" style="margin:-4px 0 4px 100px">Off by default – only the users defined by the catalog item get access.</div>`:''}
+   ${D.choices?`<div class="row"><label>Deploy to</label><select style="width:300px" onchange="D.ns=this.value;openDeploy()">${D.choices.map(x=>`<option ${x===D.ns?'selected':''}>${x}</option>`).join('')}</select></div><div class="tag" style="margin:-4px 0 4px 100px">${D.choices.length>1?'This item is available in '+D.choices.length+' of your namespaces – pick where to deploy it.':'Available in this namespace only.'}</div>`:''}
+   <div class="row"><label>Created with</label><select style="width:300px" onchange="setDeployProf(this.value)">${nsProfiles(n).map(p=>`<option value="${p.id}" ${p.id===D.prof?'selected':''} ${freeP(n,p)<cnt?'disabled':''}>${p.name} (${freeP(n,p)} of ${p.max} free)</option>`).join('')}</select></div>
+   <div class="tag" style="margin:-4px 0 4px 100px">Self-service profile of ${n.name} that defines the new namespace's networks, classes, limits and owner.</div>
+   <div class="info"><h4>Summary – what will be created</h4><div class="kv">
+    ${D.nodes.map((x,i)=>`<b>${names[i]}</b><span>Users: ${pills(effUsers(x,D,n))||'none'}<br>Profile: <b>${P.name}</b> · owner: ${OWN[P.owner]}<br>Networks: ${pills(P.vpcs)}<br>Classes: ${pills(P.classes)}<br>Resources: CPU ${P.res.cpu} GHz · ${P.res.mem} GiB · ${P.inst.vms} VMs<br><span class="tag">The new namespace has no self-service profiles.</span></span>`).join('')}
+    <b>Owner / managed by</b><span>${ownText(P,n.name)} – via a NamespaceDeployment CR created in ${n.name}</span>
+    <b>Profile usage</b><span>${P.name}: ${usedP(n,P.id)} → ${usedP(n,P.id)+cnt} of ${P.max}</span></div></div>
+   <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> <span class="btn p" onclick="doDeploy()">Deploy</span></div></div></div>`;
+}
+function openDep(i){
+  const d=state.deployments[i],p=getNS(d.ns),mg=manageDep(d);
+  const y=`apiVersion: vcfa.example/v1alpha1   # illustrative
+kind: NamespaceDeployment
+metadata:
+  name: ${d.name}
+  namespace: ${d.ns}          # namespace the request was made in
+spec:
+  blueprint: ${d.bp}
+  owner: ${d.ownerKey}
+  requestedBy: ${d.ctx?d.ctx.user:'user@org'}
+  namespaces:
+${d.nodes.map(x=>`    - name: ${x.name}\n      users: [${x.users.join(', ')}]\n      createdWithProfile: ${(getP(x.profile)||{}).name}`).join('\n')}
+status:
+  phase: ${d.status}
+  createdNamespaces: [${d.created.join(', ')}]`;
+  const busy=d.status==='In progress';
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:760px"><h3>Deployment ${d.name} <span class="status">${d.status}</span></h3>
+   <div class="info"><div class="kv"><b>Resource</b><span>NamespaceDeployment/${d.name} in ${d.ns}</span>
+    <b>Blueprint</b><span>${d.bp}</span>
+    <b>Owner</b><span>${d.owner}</span>
+    <b>Lease</b><span>${leaseCell(d)}</span></div></div>
+   <div class="info"><h4>Deployed namespaces</h4>${d.sw?`<span class="tag">${d.creates} in ${d.ns} – no namespaces are created by this deployment.</span>`:d.created.length?`<table style="margin-top:0"><tr><th>Namespace</th><th>Created with</th><th>Networks</th><th>Resources</th><th>Users</th></tr>
+    ${d.created.map((nm,ix)=>{const n=getNS(nm),pr=getP(d.nodes[ix].profile)||{};return n?`<tr><td>${n.name}</td><td>${pr.name}</td><td>${pills(n.vpcs)}</td><td>${n.res.cpu} GHz · ${n.res.mem} GiB · ${n.inst.vms} VMs</td><td>${pills(n.groups||[])||'—'}</td></tr>`:''}).join('')}</table>`:`<span class="tag">${busy?'Creating namespaces…':'None'}</span>`}</div>
+   <div class="yaml" style="max-height:200px">${y}</div>
+   <div class="tag" style="margin-top:6px">${mg?'Day-2 actions on the deployment: edit the users and limits of the deployed namespaces, or delete the deployment (which deletes the namespaces it created). The same actions are available from the terminal.':'Owned by '+d.owner.toLowerCase()+' – you can view this deployment but not change or delete it.'}</div>
+   <div class="foot"><span class="btn" onclick="closeDlg()">Close</span> <span class="btn" onclick="openTerm(${i})">&gt;_ Open terminal</span> <span class="btn ${busy||!mg||d.sw?'dis':''}" onclick="openEditDep(${i})">Edit properties</span> <span class="btn ${busy||!mg?'dis':''}" onclick="askDel(${i})">Delete</span></div></div></div>`;
+}
+let ed=null;
+function openEditDep(i){
+  const d=state.deployments[i];
+  ed={i,items:d.created.map((nm,k)=>{const n=getNS(nm);return {name:nm,profile:d.nodes[k].profile,groups:[...(n.groups||[])],cpu:n.res.cpu,mem:n.res.mem,vms:n.inst.vms}})};
+  renderEditDep();
+}
+function edTog(k,key,v){const a=ed.items[k][key],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);renderEditDep()}
+function renderEditDep(){
+  const d=state.deployments[ed.i];
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:700px"><h3>Edit properties – ${d.name}</h3>
+   ${ed.items.map((it,k)=>{const pr=getP(it.profile);return `<div class="info"><h4>Namespace ${it.name}</h4><div class="kv" style="grid-template-columns:150px 1fr">
+    <b>Users</b><span>${GROUPS.map(g=>`<label style="display:block"><input type="checkbox" ${it.groups.includes(g)?'checked':''} onchange="edTog(${k},'groups','${g}')"> ${g}</label>`).join('')}</span>
+    <b>CPU (GHz)</b><span><input type="number" style="width:80px" value="${it.cpu}" oninput="ed.items[${k}].cpu=+this.value"> <span class="tag">max ${pr.res.cpu} (from the profile)</span></span>
+    <b>Memory (GiB)</b><span><input type="number" style="width:80px" value="${it.mem}" oninput="ed.items[${k}].mem=+this.value"> <span class="tag">max ${pr.res.mem}</span></span>
+    <b>VM limit</b><span><input type="number" style="width:80px" value="${it.vms}" oninput="ed.items[${k}].vms=+this.value"> <span class="tag">max ${pr.inst.vms}</span></span></div></div>`}).join('')}
+   <div class="tag">Self-service profiles cannot be attached to namespaces created from a blueprint.</div>
+   <div class="foot"><span class="btn" onclick="openDep(${ed.i})">Cancel</span> <span class="btn p" onclick="saveEditDep()">Save</span></div></div></div>`;
+}
+function saveEditDep(){
+  const d=state.deployments[ed.i];
+  ed.items.forEach(it=>{const n=getNS(it.name),pr=getP(it.profile);if(!n)return;
+    n.groups=[...it.groups];n.users=it.groups.length*4;
+    n.res.cpu=Math.min(it.cpu,pr.res.cpu);n.res.mem=Math.min(it.mem,pr.res.mem);n.inst.vms=Math.min(it.vms,pr.inst.vms);
+    const nd=d.nodes.find(x=>x.name===it.name);if(nd)nd.users=[...it.groups]});
+  toast('Deployment properties updated');openDep(ed.i);render();
+}
+function askDel(i){
+  const d=state.deployments[i];
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:480px"><h3>Delete deployment ${d.name}?</h3>
+   <div class="warn">This permanently deletes every resource the deployment created:<br>${d.sw?'• '+d.creates+' in <b>'+d.ns+'</b>':d.created.map(c=>'• namespace <b>'+c+'</b> (and everything in it)').join('<br>')||'• none'}${d.sw?'':'<br>'+d.ns+'\'s profile usage will go down by '+d.created.length+'.'}</div>
+   <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> <span class="btn p" onclick="doDel(${i})">Delete</span></div></div></div>`;
+}
+function doDel(i){
+  const d=state.deployments[i],p=getNS(d.ns);
+  d.created.forEach((c,ix)=>{const k=NS.findIndex(x=>x.name===c);if(k>=0)NS.splice(k,1);const pid=d.nodes[ix].profile;p.used[pid]=Math.max(0,usedP(p,pid)-1);if(state.scope===c)state.scope=d.ns});
+  state.deployments.splice(i,1);closeDlg();toast('Deployment and its namespaces deleted');render();
+}
+function doDeploy(){
+  if(D.kind==='sw'){
+    const n=getNS(D.ns),name=$('#dname').value||D.name;
+    const dep={name,bp:D.title,sw:true,ns:D.ns,creates:D.title,status:'In progress',created:[],profile:null,ownerKey:'requestor',owner:'The requestor',by:state.role,nodes:[]};
+    const ctx={ns:n,bp:D.name,user:'user@org',...reqDefaults(D.name,n)},lw=resolveLease(ctx).winner;
+    dep.ctx=ctx;dep.lease=lw?{days:lw.lease.max,policy:lw.name}:null;
+    ENF.unshift({date:new Date().toISOString().slice(0,10),policy:lw?lw.name:'(no lease policy matched)',status:lw?'Applied':'None',target:name});
+    state.deployments.unshift(dep);closeDlg();state.scope=D.ns;toast('Deployment started');go('deployments');
+    setTimeout(()=>{dep.status='Succeeded';toast(D.title+' deployed to '+n.name);render()},2500);
+    return;
+  }
+  const n=getNS(D.ns),name=$('#dname').value||D.name,names=uniqNames(D.nodes);
+  const p0=getP(D.prof),dn=D.ns;
+  if(!p0||usedP(n,p0.id)+names.length>p0.max){closeDlg();toast('Profile does not have enough capacity');return}
+  const dep={name,bp:D.name,ns:dn,creates:names.join(', '),status:'In progress',created:[],profile:p0.id,ownerKey:p0.owner,owner:ownText(p0,dn),by:state.role,nodes:D.nodes.map((x,i)=>({name:names[i],users:[...effUsers(x,D,n)],profile:p0.id}))};
+  const ctx={ns:n,bp:D.name,user:'user@org',...reqDefaults(D.name,n)},lw=resolveLease(ctx).winner;
+  dep.ctx=ctx;dep.lease=lw?{days:lw.lease.max,policy:lw.name}:null;
+  ENF.unshift({date:new Date().toISOString().slice(0,10),policy:lw?lw.name:'(no lease policy matched)',status:lw?'Applied':'None',target:name});
+  state.deployments.unshift(dep);closeDlg();state.scope=dn;
+  toast('Deployment started');go('deployments');
+  setTimeout(()=>{
+    dep.status='Succeeded';
+    names.forEach((nm,ix)=>{
+      const nd=dep.nodes[ix],pc=getP(nd.profile);
+      NS.push({name:nm,cr:dep.name,groups:[...nd.users],users:nd.users.length*4,region:n.region,nsClass:n.nsClass,labels:[...(n.labels||[])],
+        vpcs:[...pc.vpcs],res:{...pc.res},inst:{...pc.inst},classes:[...pc.classes],profiles:[],used:{},viaProfile:pc.id,ownerKey:pc.owner});
+      n.profiles=n.profiles||[];if(!n.profiles.includes(pc.id))n.profiles.push(pc.id);
+      n.used=n.used||{};n.used[pc.id]=usedP(n,pc.id)+1;dep.created.push(nm);
+    });
+    toast('Namespace created under '+n.name);
+    render();
+  },2500);
+}
+
+/* ---------- publish ---------- */
+let pb=null;
+function openPublish(){
+  const b=state.current;pb={org:b.published.org&&state.role==='admin',sel:[...b.published.ns],bp:!!b.pubBp,cat:!!b.pubCat};renderPublish();
+}
+function pbTog(n){const i=pb.sel.indexOf(n);i<0?pb.sel.push(n):pb.sel.splice(i,1);renderPublish()}
+function renderPublish(){
+  const b=state.current,admin=state.role==='admin';
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:740px"><h3>Publish ${b.name}</h3>${mAnnot("publish")}
+   <div class="info" style="margin-top:0"><label style="display:block"><input type="checkbox" ${pb.bp?'checked':''} onchange="pb.bp=this.checked;renderPublish()"> <b>Publish blueprint</b> <span class="tag">users of the selected namespaces can see the blueprint itself (its design) in Blueprints</span></label>
+   <label style="display:block;margin-top:4px"><input type="checkbox" ${pb.cat?'checked':''} onchange="pb.cat=this.checked;renderPublish()"> <b>Publish as catalog item</b> <span class="tag">users can only request it from the Catalog – they do not see the design</span></label></div>
+   ${pb.cat?`<div class="tag" style="margin:8px 0">Every request creates the namespace(s) under the requesting namespace, using whichever self-service profile is attached to that namespace (the requestor picks one), and counts toward the profile's maximum.</div>`:''}
+   <div style="margin-top:8px"><b>Publish to</b></div>
+   ${admin?`<label style="display:block"><input type="radio" name="as" ${pb.org?'checked':''} onchange="pb.org=true;renderPublish()"> <b>Entire organization</b> <span class="tag">${pb.cat?'requestable in every namespace that has a self-service profile with free capacity':'visible in every namespace'}</span></label>
+   <label style="display:block;margin-bottom:6px"><input type="radio" name="as" ${!pb.org?'checked':''} onchange="pb.org=false;renderPublish()"> <b>Selected namespaces</b></label>`:'<div class="tag" style="margin-bottom:6px">As a user you can publish this blueprint to your own namespaces only.</div>'}
+   <table style="${pb.org?'opacity:.4;pointer-events:none':''}"><tr><th></th><th>Namespace</th><th>Attached profiles</th><th>Notes</th></tr>
+   ${visibleNS().filter(n=>!n.cr).map(n=>{const h=hostInfo(n,b),bad=pb.cat&&!h.ok;
+    return `<tr><td><input type="checkbox" ${pb.sel.includes(n.name)?'checked':''} ${bad?'disabled':''} onchange="pbTog('${n.name}')"></td><td>${n.name}</td><td>${pills(nsProfiles(n).map(p=>p.name))||'None'}</td>
+     <td class="tag">${bad?h.why+' – cannot be selected as catalog item':pb.cat&&h.ok?'Requests will use '+nsProfiles(n).map(p=>p.name).join(' / '):''}</td></tr>`}).join('')}</table>
+   <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> <span class="btn p" onclick="doPublish()">Publish</span></div></div></div>`;
+}
+function doPublish(){
+  const b=state.current,org=pb.org&&state.role==='admin';
+  b.pubBp=pb.bp;b.pubCat=pb.cat;b.published={org,ns:org?[]:pb.sel.filter(nm=>!pb.cat||hostInfo(getNS(nm),b).ok)};
+  if(!bpDraft(b))b.version=(b.version||0)+1;
+  b.updated='just now';closeDlg();
+  const what=[b.pubBp?'blueprint':'',b.pubCat?'catalog item':''].filter(Boolean).join(' + ');
+  toast(bpDraft(b)?'Blueprint unpublished':'Published v'+b.version+' as '+what+(org?' to the entire organization':' to '+b.published.ns.length+' namespace(s)'));render();
+}
+
+/* ---------- Terminal (simulated) ---------- */
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const tbl=rows=>{const w=rows[0].map((_,i)=>Math.max(...rows.map(r=>String(r[i]).length)));return rows.map(r=>r.map((c,i)=>String(c).padEnd(w[i])).join('  ')).join('\n')};
+function termCtx(i){
+  const d=i>=0?state.deployments[i]:null;
+  const nsn=d?d.ns:(state.scope!=='All namespaces'&&can(getNS(state.scope)||{})?state.scope:'ns-dev-team-a'),n=getNS(nsn);
+  const dd=d||state.deployments.find(x=>x.ns===nsn);
+  return {ns:nsn,n,d:dd,dep:dd?dd.name:'team-sandbox-deployment',target:dd&&dd.created[0]||'team-sandbox-01',pid:dd?dd.profile:(nsProfiles(n)[0]||{id:'sp-dev'}).id,bp:dd?dd.bp.split(' ')[0]:'team-sandbox'};
+}
+function termCmds(c){
+  const P=getP(c.pid)||PROFILES[0],tn=getNS(c.target)||c.n,deps=state.deployments.filter(x=>x.ns===c.ns);
+  const depRows=deps.length?deps.map(x=>[x.name,x.bp,x.created.join(',')||x.creates,x.status]):[[c.dep,c.bp,c.target,'Succeeded']];
+  return [
+   {g:'Context',c:'vcfa login --org my-org',d:'Sign in',o:()=>'Logged in as user@org (member of: '+(c.n.groups||[]).join(', ')+')'},
+   {g:'Context',c:'vcfa namespace list',d:'List namespaces you can access',o:()=>tbl([['NAME','REGION','PROFILES','CREATED'],...visibleNS().map(n=>[n.name,n.region||'-',(n.profiles||[]).join(',')||'-',totUsed(n)+'/'+totMax(n)])])},
+   {g:'Context',c:'vcfa namespace use '+c.ns,d:'Switch the working namespace',o:()=>'Switched context to namespace "'+c.ns+'"'},
+   {g:'Namespace',c:'vcfa namespace get '+tn.name,d:'Show namespace details',o:()=>[`Name:       ${tn.name}`,`Region:     ${tn.region||'-'}`,`Users:      ${(tn.groups||[]).join(', ')||'-'}`,`VPCs:       ${tn.vpcs.join(', ')}`,`Classes:    ${tn.classes.join(', ')}`,`CPU/Mem:    ${tn.res.cpu} GHz / ${tn.res.mem} GiB / ${tn.res.sto} TiB`,`Instances:  ${tn.inst.vms} VMs, ${tn.inst.k8s} K8s clusters, ${tn.inst.pods} pods`,`Profiles:   ${(tn.profiles||[]).join(', ')||'-'}`].join('\n')},
+   {g:'Namespace',c:'vcfa namespace update '+tn.name+' --users dev-team-a,qa',d:'Edit users with access',o:()=>'namespace/'+tn.name+' updated (users: dev-team-a, qa)'},
+   {g:'Namespace',c:'vcfa namespace update '+tn.name+' --label env=dev --annotation owner=me@org',d:'Edit labels and annotations',o:()=>'namespace/'+tn.name+' updated'},
+   {g:'Profiles',c:'vcfa profile list --namespace '+c.ns,d:'Self-service profiles attached to the namespace',o:()=>tbl([['PROFILE','USED','MAX','NETWORKS','POOL (GHz/GiB/TiB)','PER NAMESPACE'],...nsProfiles(c.n).map(p=>[p.id,usedP(c.n,p.id),p.max,p.vpcs.join(','),[p.pool.cpu,p.pool.mem,p.pool.sto].join('/'),p.res.cpu+' GHz / '+p.res.mem+' GiB / '+p.inst.vms+' VMs'])])},
+   {g:'Profiles',c:'vcfa namespace attach-profile '+tn.name+' sp-nested',d:'Attach a self-service profile to a namespace',o:()=>'namespace/'+tn.name+': profile "sp-nested" attached'},
+   {g:'Profiles',c:'vcfa namespace detach-profile '+tn.name+' sp-nested',d:'Detach a self-service profile',o:()=>'namespace/'+tn.name+': profile "sp-nested" detached'},
+   {g:'Profiles',c:'vcfa profile create quick-dev --owner requestor --vpc vpc-dev-01 --max 3',d:'Create a self-service profile',o:()=>'profile/quick-dev created (owner: requestor, max namespaces: 3)'},
+   {g:'Catalog',c:'vcfa catalog list --namespace '+c.ns,d:'Catalog items available in the namespace',o:()=>tbl([['NAME','TYPE','SOURCE'],...CATALOG.filter(x=>x.ns===c.ns).map(x=>[x.name,x.type,'namespace'] ),...state.blueprints.filter(b=>b.pubCat&&b.version&&(b.published.org||b.published.ns.includes(c.ns))).map(b=>[b.name,'Blueprint',b.published.org?'organization':'namespace'])])},
+   {g:'Catalog',c:'vcfa catalog request ubuntu-vm --namespace '+c.ns+' --name ubuntu-vm-deployment',d:'Request a software item – you choose the namespace to deploy to',o:()=>'deployment/ubuntu-vm-deployment created in '+c.ns+'\nstatus: In progress\nUbuntu 24.04 VM will be deployed to '+c.ns+' (counts against its limits)'},
+   {g:'Catalog',c:'vcfa catalog request team-sandbox --namespace '+c.ns+' --profile '+c.pid+' --name '+c.dep,d:'Request a namespace item – uses a profile of the namespace',o:()=>'deployment/'+c.dep+' created in '+c.ns+'\nstatus: In progress\nnamespace '+c.target+' will be created with profile '+c.pid+' ('+(getP(c.pid)||{}).name+')'},
+   {g:'Catalog',c:'vcfa catalog request team-env --namespace '+c.ns+' --profile '+c.pid+' --inherit-users',d:'Request a published blueprint from the catalog',o:()=>'deployment/team-env-deployment created in '+c.ns+'\nusers inherited from '+c.ns+'\nstatus: In progress'},
+   {g:'Blueprints',c:'vcfa blueprint list',d:'List blueprints',o:()=>tbl([['NAME','CREATED BY','PUBLISHED TO','VERSION'],...state.blueprints.filter(bpVisible).map(b=>[b.name,b.by,b.published.org?'organization':b.published.ns.join(',')||'-',b.version||'-'])])},
+   {g:'Blueprints',c:'vcfa blueprint create web-env',d:'Create a blueprint (no scope)',o:()=>'blueprint/web-env created'},
+   {g:'Blueprints',c:'vcfa blueprint add-namespace web-env --name web-env-01 --users dev-team-a',d:'Add a Namespace resource to a blueprint',o:()=>'blueprint/web-env: resource "web-env-01" (type Namespace) added'},
+   {g:'Blueprints',c:'vcfa blueprint publish web-env --namespaces '+c.ns+',ns-dev-team-b --as blueprint,catalog',d:'Publish to your namespaces (as blueprint and/or catalog item)',o:()=>'blueprint/web-env published as v1 to 2 namespaces (blueprint, catalog item)'},
+   {g:'Blueprints',c:'vcfa blueprint publish web-env --org --as catalog',d:'Publish to the entire organization (admin only)',o:()=>'blueprint/web-env published as v2 to the entire organization'},
+   {g:'Deployments',c:'vcfa deploy '+c.bp+' --namespace '+c.ns+' --profile '+c.pid+' --name '+c.dep,d:'Request a catalog item / deploy a blueprint, using a profile of the namespace',o:()=>'deployment/'+c.dep+' created in '+c.ns+'\nstatus: In progress\nnamespace '+c.target+' will be created with profile '+c.pid+' ('+P.name+')'},
+   {g:'Deployments',c:'vcfa deploy '+c.bp+' --namespace '+c.ns+' --profile '+c.pid+' --inherit-users',d:'Deploy with users inherited from the namespace',o:()=>'deployment/'+c.bp+'-deployment created in '+c.ns+'\nusers inherited from '+c.ns},
+   {g:'Deployments',c:'vcfa deployment list --namespace '+c.ns,d:'List deployments',o:()=>tbl([['NAME','BLUEPRINT','NAMESPACES','STATUS'],...depRows])},
+   {g:'Deployments',c:'vcfa deployment get '+c.dep,d:'Show the deployment and its namespaces',o:()=>[`Name:        ${c.dep}`,`Namespace:   ${c.ns}`,`Blueprint:   ${c.bp}`,`Profile:     ${c.pid}`,`Created:     ${c.target}`,`Status:      ${c.d?c.d.status:'Succeeded'}`].join('\n')},
+   {g:'Deployments',c:'vcfa deployment update '+c.dep+' --set users=dev-team-a,qa',d:'Day 2: edit users',o:()=>'deployment/'+c.dep+' updated\n  '+c.target+': users=[dev-team-a, qa]'},
+   {g:'Deployments',c:'vcfa deployment update '+c.dep+' --set limits.cpu='+P.res.cpu+',limits.memory='+P.res.mem+'Gi',d:'Day 2: edit resource limits (within the profile)',o:()=>'deployment/'+c.dep+' updated\n  '+c.target+': cpu='+P.res.cpu+' GHz, memory='+P.res.mem+' GiB'},
+   {g:'Deployments',c:'vcfa lease extend '+c.dep+' --days 14',d:'Extend the lease',o:()=>'deployment/'+c.dep+': lease extended by 14 days (policy: '+((c.d&&c.d.lease&&c.d.lease.policy)||'Org default lease')+')'},
+   {g:'Deployments',c:'vcfa deployment delete '+c.dep,d:'Day 2: delete the deployment and its namespaces',o:()=>'deployment/'+c.dep+' deleted\nnamespace/'+c.target+' deleted (and everything in it)\n'+c.ns+': profile "'+c.pid+'" usage decreased by 1'},
+   {g:'kubectl',c:'kubectl get namespaces',d:'Same as namespace list, through kubectl',o:()=>tbl([['NAME','STATUS','AGE'],...visibleNS().map(n=>[n.name,'Active','12d'])])},
+   {g:'kubectl',c:'kubectl get namespacedeployments -n '+c.ns,d:'List deployment objects',o:()=>tbl([['NAME','PHASE','NAMESPACES'],...depRows.map(r=>[r[0],r[3],r[2]])])},
+   {g:'kubectl',c:'kubectl describe namespacedeployment '+c.dep+' -n '+c.ns,d:'Inspect a deployment object',o:()=>'Name:         '+c.dep+'\nNamespace:    '+c.ns+'\nAPI Version:  vcfa.example/v1alpha1\nKind:         NamespaceDeployment\nSpec:\n  Blueprint:  '+c.bp+'\n  Profile:    '+c.pid+'\nStatus:\n  Phase:      '+(c.d?c.d.status:'Succeeded')+'\n  Created Namespaces:  '+c.target},
+   {g:'kubectl',c:'kubectl edit namespacedeployment '+c.dep+' -n '+c.ns,d:'Edit properties in an editor',o:()=>'namespacedeployment.vcfa.example/'+c.dep+' edited'},
+   {g:'kubectl',c:'kubectl delete namespacedeployment '+c.dep+' -n '+c.ns,d:'Delete a deployment object',o:()=>'namespacedeployment.vcfa.example "'+c.dep+'" deleted'},
+  ];
+}
+let term=null;
+const cmdOk=c=>state.role==='admin'||!/ (attach|detach)-profile | --org$/.test(c.c);
+function openTerm(i){
+  const ctx=termCtx(i);term={ctx,cmds:termCmds(ctx).filter(cmdOk),idx:-1,log:[{t:'dim',x:'Simulated VCFA terminal – nothing you run here changes the mockup.\nPress ↑ / ↓ to browse the '+termCmds(ctx).filter(cmdOk).length+' available commands, Enter to run, "help" to list them, Esc to close.'}]};
+  renderTerm();setTimeout(()=>{const e=$('#tin');e&&e.focus()},0);
+}
+function termList(){
+  let g='';return term.cmds.map((c,i)=>(c.g!==g?(g=c.g,`<div class="g">${c.g}</div>`):'')+`<div class="${i===term.idx?'on':''}" onclick="termPick(${i})" title="${esc(c.d)}">${esc(c.c)}</div>`).join('');
+}
+function renderTerm(){
+  $('#overlay').innerHTML=`<div class="scrim" onclick="if(event.target===this)closeDlg()"><div class="term"><div class="tb"><span>Terminal – vcfa CLI · namespace <b>${term.ctx.ns}</b></span><span class="btn" onclick="closeDlg()">✕ Close</span></div>
+   <div class="tm"><div class="tl"><div id="tout">${termLog()}</div><div class="pr"><span class="ok">user@org:${term.ctx.ns}$</span><input id="tin" autocomplete="off" spellcheck="false" onkeydown="termKey(event)" placeholder="type a command or press ↑ / ↓"></div></div>
+   <div class="tr" id="tref">${termList()}</div></div></div></div>`;
+}
+function termLog(){return term.log.map(l=>l.t==='cmd'?`<pre><span class="ok">user@org:${term.ctx.ns}$</span> <span class="cm">${esc(l.x)}</span></pre>`:`<pre class="${l.t||''}">${esc(l.x)}</pre>`).join('')}
+function termPick(i){term.idx=i;$('#tin').value=term.cmds[i].c;$('#tref').innerHTML=termList();$('#tin').focus();const on=document.querySelector('#tref .on');on&&on.scrollIntoView&&on.scrollIntoView({block:'nearest'})}
+function termKey(e){
+  const n=term.cmds.length;
+  if(e.key==='ArrowUp'){e.preventDefault();termPick(term.idx<=0?n-1:term.idx-1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();termPick(term.idx>=n-1?0:term.idx+1)}
+  else if(e.key==='Escape')closeDlg();
+  else if(e.key==='Enter'){
+    const v=e.target.value.trim();if(!v)return;
+    term.log.push({t:'cmd',x:v});
+    const c=term.cmds.find(x=>x.c===v);
+    if(c)term.log.push({x:c.o()});
+    else if(v==='help')term.log.push({x:tbl(term.cmds.map(x=>[x.c.split(' ').slice(0,3).join(' '),x.d]))});
+    else if(v==='clear')term.log=[];
+    else term.log.push({t:'dim',x:'Unknown or edited command. Use ↑ / ↓ to pick one of the available commands.'});
+    e.target.value='';$('#tout').innerHTML=termLog();$('#tout').scrollTop=1e6;
+  }
+}
+
+/* ---------- Namespace classes + Self-service profiles ---------- */
+let cstate={tab:'classes'},pf=null;
+function pgNsClasses(){
+  const tabs=[['classes','Classes'],['profiles','Self-service profiles']];
+  let body='';
+  if(cstate.tab==='classes'){
+    body=`<table style="margin-top:10px"><tr><th>Name</th><th>Description</th></tr>${[['small','Small footprint namespaces'],['medium','Typical team namespaces'],['large','Shared / production namespaces']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><div class="tag" style="margin-top:6px">Unchanged from v1 – placeholder.</div>`;
+  }else{
+    body=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="tag">A self-service profile bundles everything a namespace can hand out when its users create their own namespaces.</span><span class="btn p" onclick="openProf()">+ New profile</span></div>
+    <table><tr><th>Name</th><th>Owner</th><th>Networking</th><th>Classes</th><th>Resource pool</th><th>Max namespaces</th><th>Per-namespace limits</th><th>Attached to</th></tr>
+    ${PROFILES.map(p=>`<tr class="click" onclick="openProf('${p.id}')"><td>${p.name}</td><td>${OWN[p.owner]}</td><td>${pills(p.vpcs)}</td><td>${pills(p.classes)}</td><td>${p.pool.cpu} GHz · ${p.pool.mem} GiB · ${p.pool.sto} TiB</td><td>${p.max}</td><td>${p.res.cpu} GHz · ${p.res.mem} GiB · ${p.inst.vms} VMs</td><td>${NS.filter(n=>(n.profiles||[]).includes(p.id)).map(n=>n.name).join(', ')||'—'}</td></tr>`).join('')||'<tr><td colspan=8 class="tag">No profiles yet.</td></tr>'}</table>`;
+  }
+  return `<h2>Classes and Profiles</h2><div class="crumb">Manage &amp; Govern › Classes and Profiles</div>
+  <div class="tabs" style="border-bottom:1px solid #bbb">${tabs.map(([k,t])=>`<span class="${cstate.tab===k?'on':''}" style="cursor:pointer" onclick="cstate.tab='${k}';render()">${t}</span>`).join('')}</div>${body}`;
+}
+function openProf(id){
+  const p=id&&getP(id);
+  pf=p?{id:p.id,by:p.by,owner:p.owner,name:p.name,desc:p.desc||'',vpcs:[...p.vpcs],subnets:{...p.subnets},classes:[...p.classes],pcpu:p.pool.cpu,pmem:p.pool.mem,psto:p.pool.sto,max:p.max,cpu:p.res.cpu,mem:p.res.mem,sto:p.res.sto,vms:p.inst.vms,k8s:p.inst.k8s,pods:p.inst.pods}
+   :{id:null,by:state.role,owner:'requestor',name:'',desc:'',vpcs:[],subnets:{},classes:['best-effort-small'],pcpu:20,pmem:64,psto:1,max:5,cpu:5,mem:16,sto:0.5,vms:6,k8s:0,pods:50};
+    pfRender();
+}
+function pfTog(k,v){const a=pf[k],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);pfRender()}
+function pfErr(){return !pf.name?'Name is required':!pf.vpcs.length?'Select at least one VPC':!(pf.max>=1)?'Max namespaces must be at least 1':''}
+function pfChk(){const e=pfErr(),b=$('#pfsave');if(b)b.classList.toggle('dis',!!e)}
+function pfRender(){
+  const inp=(k,w=70)=>`<input type="number" step="any" min="0" style="width:${w}px" value="${pf[k]}" oninput="pf.${k}=+this.value;pfChk()">`;
+  const att=pf.id?NS.filter(n=>(n.profiles||[]).includes(pf.id)).map(n=>n.name):[],lock=att.length;
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:720px"><h3>${pf.id?'Edit':'New'} self-service profile</h3>${mAnnot("profile")}
+   <div class="row"><label>Name</label><input style="width:300px" value="${pf.name}" placeholder="e.g. Dev sandbox" oninput="pf.name=this.value;pfChk()"></div>
+   <div class="row"><label>Description</label><input style="width:400px" value="${pf.desc}" oninput="pf.desc=this.value"></div>
+   <div class="row"><label>Owner</label><select style="width:300px" onchange="pf.owner=this.value">${Object.entries(OWN).map(([k,v])=>`<option value="${k}" ${pf.owner===k?'selected':''}>${v}</option>`).join('')}</select></div>
+   <div class="tag" style="margin:-4px 0 4px 100px">Who owns what a blueprint creates with this profile: the requestor, the admin of the namespace it is requested in, or the org admin. The owner can edit and delete the deployment.</div>
+   <div class="info"><h4>Networking for new namespaces</h4>${Object.keys(VPCS).map(v=>`<label style="display:block"><input type="checkbox" ${pf.vpcs.includes(v)?'checked':''} onchange="pfTog('vpcs','${v}')"> ${v} <span class="tag">${VPCS[v]}</span>${pf.vpcs.includes(v)?` · subnet <input style="width:130px" value="${pf.subnets[v]||VPCS[v].replace('/16','/24')}" oninput="pf.subnets['${v}']=this.value">`:''}</label>`).join('')}</div>
+   <div class="info"><h4>Classes</h4>${CLASSES.map(c=>`<label style="display:block"><input type="checkbox" ${pf.classes.includes(c)?'checked':''} onchange="pfTog('classes','${c}')"> ${c}</label>`).join('')}</div>
+   <div class="info"><h4>Resource pool for all namespaces created with this profile</h4>CPU ${inp('pcpu')} GHz · Mem ${inp('pmem')} GiB · Storage ${inp('psto')} TiB</div>
+   <div class="info"><h4>Limits per namespace</h4>Max namespaces ${inp('max',50)} · CPU ${inp('cpu')} GHz · Mem ${inp('mem')} GiB · Storage ${inp('sto')} TiB<br><div style="margin-top:4px">VMs ${inp('vms',50)} · K8s clusters ${inp('k8s',50)} · Pods ${inp('pods',60)}</div></div>
+   ${att.length?`<div class="tag" style="margin-top:8px">Attached to: ${att.join(', ')}. Changes apply to new namespaces only.</div>`:''}
+   <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> ${pf.id&&state.role==='admin'?`<span class="btn ${lock?'dis':''}" title="${lock?'Detach it from all namespaces first':''}" onclick="delProf()">Delete</span> `:''}<span class="btn p" id="pfsave" onclick="saveProf()">Save</span></div></div></div>`;
+  pfChk();
+}
+function saveProf(){
+  if(pfErr())return;
+  const p={id:pf.id||'sp-'+Date.now(),by:pf.by,owner:pf.owner,name:pf.name,desc:pf.desc,vpcs:[...pf.vpcs],subnets:Object.fromEntries(pf.vpcs.map(v=>[v,pf.subnets[v]||VPCS[v].replace('/16','/24')])),classes:[...pf.classes],pool:{cpu:pf.pcpu,mem:pf.pmem,sto:pf.psto},max:pf.max,res:{cpu:pf.cpu,mem:pf.mem,sto:pf.sto},inst:{vms:pf.vms,k8s:pf.k8s,pods:pf.pods}};
+  const i=PROFILES.findIndex(x=>x.id===p.id);i<0?PROFILES.push(p):PROFILES[i]=p;
+  closeDlg();toast('Profile saved');render();
+}
+function delProf(){PROFILES.splice(PROFILES.findIndex(x=>x.id===pf.id),1);closeDlg();toast('Profile deleted');render()}
+
+/* ---------- Policies ---------- */
+// level: 'ns' = namespace attribute, 'wl' = workload (request) attribute
+const ATTRS=[
+ {k:'nsName',l:'Namespace name',t:'str',lv:'ns'},{k:'nsLabel',l:'Namespace label',t:'str',lv:'ns',hint:'key=value'},{k:'nsClass',l:'Namespace class',t:'str',lv:'ns'},
+ {k:'region',l:'Region',t:'str',lv:'ns'},
+ {k:'blueprint',l:'Blueprint / Catalog item',t:'str',lv:'wl'},{k:'createdBy',l:'Created by',t:'str',lv:'wl'},
+ {k:'reqMem',l:'Requested memory (GiB)',t:'num',lv:'wl'},{k:'reqCpu',l:'Requested CPU (vCPU)',t:'num',lv:'wl'},{k:'reqGpu',l:'Requested GPU (Boolean)',t:'bool',lv:'wl'},
+ {k:'eventProp',l:'Event property',t:'expr',lv:'ev'},
+];
+const LAB={guestOs:'Guest OS'};ATTRS.forEach(a=>LAB[a.k]=a.l.replace(/ \(.*\)/,''));
+const attrMeta=k=>ATTRS.find(a=>a.k===k)||{k,t:'str',lv:'wl'};
+const OPS={str:['equals','not equals','contains'],num:['equals','greater than','less than'],bool:['equals'],expr:['evaluates to true']};
+const PTYPES=['Approval','Day 2 Action','Lease','IaaS Resource','Infrastructure'];
+const nsCrit=(names)=>names.map((n,i)=>({attr:'nsName',op:'equals',val:n,join:i?'OR':'AND'}));
+let POL=[
+ {id:1,type:'Lease',name:'Org default lease',crit:[],enf:'soft',lease:{max:30,total:90,grace:10}},
+ {id:2,type:'Lease',name:'Multi-tier lease',crit:[{attr:'nsName',op:'equals',val:'ns-dev-team-a',join:'AND'},{attr:'blueprint',op:'equals',val:'web-stack',join:'AND'}],enf:'soft',lease:{max:14,total:28,grace:3}},
+ {id:3,type:'Lease',name:'Multi-tier lease (per user)',crit:[{attr:'blueprint',op:'equals',val:'web-stack',join:'AND'},{attr:'blueprint',op:'equals',val:'team-sandbox',join:'OR'},{attr:'nsName',op:'equals',val:'ns-dev-team-a',join:'AND'},{attr:'createdBy',op:'equals',val:'user@org',join:'AND'}],enf:'soft',lease:{max:21,total:50,grace:3}},
+ {id:4,type:'Approval',name:'Production approvals',crit:[{attr:'nsLabel',op:'equals',val:'env=prod',join:'AND'}],enf:'hard',detail:{Approvers:'Role: Organization Administrator','Approval mode':'Any one approver','Auto-expiry':'Reject after 7 days','Applies to':'Deployments and day-2 actions'}},
+ {id:5,type:'Day 2 Action',name:'Restrict destructive actions in prod',crit:[{attr:'nsLabel',op:'equals',val:'env=prod',join:'AND'}],enf:'hard',detail:{'User group':'prod-ops','Allowed actions':'Resize, Extend lease, Power on/off','Denied':'Delete deployment'}},
+ {id:6,type:'IaaS Resource',name:'Allowed VM classes in dev',crit:[{attr:'nsLabel',op:'equals',val:'env=dev',join:'AND'}],enf:'hard',detail:{'Service':'Virtual Machine Service','Allowed VM classes':'best-effort-small, guaranteed-medium','Allowed K8s versions':'Latest 2'}},
+ {id:7,type:'Infrastructure',name:'Windows host pinning',crit:[{attr:'guestOs',op:'equals',val:'Windows',join:'AND'}],enf:'mandatory',detail:{'Assigned by':'Provider administrator, via region quota','Compute policy':'VM-Host affinity (vCenter host tag: win-licensed)','Mandatory':'Yes – enforced for every new namespace in the region','Note':'Provider-managed; organization admins can only add/remove optional ones on a namespace'}},
+];
+let pstate={tab:'defs',type:'All'},lf=null,sim={ns:'ns-dev-team-a',bp:'web-stack',mem:16,cpu:8,gpu:false},ENF=[];
+const BPS=()=>['web-stack','team-sandbox','dev-env-small','ubuntu-vm','postgres-db','k8s-small',...state.blueprints.map(b=>b.name)].filter((v,i,a)=>a.indexOf(v)===i);
+const WLDEF={'web-stack':[16,8],'ubuntu-vm':[4,2],'postgres-db':[16,4],'k8s-small':[24,12]};
+function reqDefaults(bp,n){const c=nsProfiles(n)[0];if(WLDEF[bp])return {mem:WLDEF[bp][0],cpu:WLDEF[bp][1],gpu:false};
+  return c?{mem:c.res.mem,cpu:c.res.cpu,gpu:false}:{mem:8,cpu:4,gpu:false}}
+function attrVals(a,c){const n=c.ns;return {nsName:[n.name],nsLabel:(n.labels||[]).map(l=>l.k+'='+l.v),nsClass:[n.nsClass||'medium'],region:[n.region||'us-west-1'],blueprint:[c.bp],createdBy:[c.user],reqMem:[c.mem],reqCpu:[c.cpu],reqGpu:[String(!!c.gpu)]}[a]||[]}
+// three-valued: true / false / null (unknown – workload attribute while only looking at namespaces)
+function critOne(c,ctx,nsOnly){
+  const m=attrMeta(c.attr);if(nsOnly&&m.lv==='wl')return null;
+  const v=attrVals(c.attr,ctx),t=String(c.val||'');
+  if(m.t==='num'){const x=+v[0],y=+t;return c.op==='equals'?x===y:c.op==='greater than'?x>y:x<y}
+  const lv=v.map(x=>String(x).toLowerCase()),lt=t.toLowerCase();
+  return c.op==='equals'?lv.includes(lt):c.op==='not equals'?!lv.includes(lt):lv.some(x=>x.includes(lt));
+}
+const and3=(a,b)=>a===false||b===false?false:(a===null||b===null?null:true), or3=(a,b)=>a===true||b===true?true:(a===null||b===null?null:false);
+function critEval(cr,ctx,nsOnly){if(!cr.length)return true;let r=critOne(cr[0],ctx,nsOnly);cr.slice(1).forEach(c=>{const m=critOne(c,ctx,nsOnly);r=c.join==='OR'?or3(r,m):and3(r,m)});return r}
+function critText(cr){if(!cr.length)return 'None – applies to everything';const q=c=>c.attr==='eventProp'?c.val:`${LAB[c.attr]} ${c.op} ${attrMeta(c.attr).t==='str'?'"'+c.val+'"':c.val}`;
+  let t=q(cr[0]);cr.slice(1).forEach(c=>t=`(${t} ${c.join} ${q(c)})`);return t}
+function polMatch(p,ctx){return critEval(p.crit,ctx)===true}
+// namespaces a policy can affect: [{n, all:boolean}] – all=false means only workloads matching the workload criteria
+function affectedNS(p){return NS.map(n=>({n,r:critEval(p.crit,{ns:n,bp:'',user:'',mem:0,cpu:0,gpu:false},true)})).filter(x=>x.r!==false).map(x=>({n:x.n,all:x.r===true}))}
+function affectedHtml(p){
+  const a=affectedNS(p);if(!a.length)return '<span class="tag">No namespaces match – policy affects nothing</span>';
+  const hasWl=p.crit.some(c=>attrMeta(c.attr).lv==='wl');
+  return `<b>${a.length} of ${NS.length}</b> namespaces${p.crit.length?'':' (everything)'}<br>${a.map(x=>`<span class="pill">${x.n.name}</span>`).join('')}${hasWl?'<div class="tag" style="margin-top:3px">Only workloads matching the workload criteria in those namespaces.</div>':''}`;
+}
+function resolveLease(ctx){
+  const c=POL.filter(p=>p.type==='Lease'&&polMatch(p,ctx));
+  c.sort((a,b)=>((b.enf==='hard')-(a.enf==='hard'))||(a.lease.max-b.lease.max));
+  return {winner:c[0]||null,cands:c};
+}
+function leaseCell(d){
+  if(!d.lease)return '—';const cur=resolveLease(d.ctx).winner;
+  const tighter=cur&&cur.lease.max<d.lease.days;
+  return `${tighter?cur.lease.max:d.lease.days} days <span class="tag">${tighter?cur.name:d.lease.policy}</span>`;
+}
+function pgPolicies(){
+  const tabs=[['defs','Definitions'],['assign','Policy Assignments'],['enf','Policy Enforcement']];
+  let body='';
+  if(pstate.tab==='defs'){
+    const l=POL.filter(p=>pstate.type==='All'||p.type===pstate.type);
+    body=`<div style="display:flex;gap:10px;align-items:center;margin:10px 0"><select onchange="pstate.type=this.value;render()"><option>All</option>${PTYPES.map(t=>`<option ${t===pstate.type?'selected':''}>${t}</option>`).join('')}</select><span class="spacer"></span><span class="btn p" onclick="newPolicy()">+ New Policy</span></div>
+    <table><tr><th>Name</th><th>Type</th><th>Criteria</th><th>Affected namespaces</th><th>Enforcement</th><th>Summary</th></tr>
+    ${l.map(p=>`<tr class="click" onclick="openPol(${p.id})"><td>${p.name}</td><td>${p.type}</td><td class="tag">${critText(p.crit)}</td><td>${affectedNS(p).length} of ${NS.length}</td><td>${p.enf}</td><td>${p.lease?`${p.lease.max}d / ${p.lease.total}d total / ${p.lease.grace}d grace`:Object.values(p.detail)[0]}</td></tr>`).join('')}</table>
+    <div class="tag" style="margin-top:6px">No criteria = applies to everything. With criteria, a policy applies to matching namespaces and to matching workloads in them. Lease policies are editable; other types open read-only.</div>`;
+  }else if(pstate.tab==='assign'){
+    body=`<table style="margin-top:10px"><tr><th>Policy</th><th>Type</th><th>Assigned to (derived from criteria)</th></tr>${POL.map(p=>`<tr><td>${p.name}</td><td>${p.type}</td><td>${affectedHtml(p)}</td></tr>`).join('')}</table>`;
+  }else{
+    body=`<table style="margin-top:10px"><tr><th>Date</th><th>Policy</th><th>Status</th><th>Target</th></tr>${ENF.map(e=>`<tr><td>${e.date}</td><td>${e.policy}</td><td>${e.status}</td><td>${e.target}</td></tr>`).join('')||'<tr><td colspan=4 class="tag">Nothing enforced yet. Deploy a blueprint or request a catalog item.</td></tr>'}</table>`;
+  }
+  return `<h2>Policies</h2><div class="crumb">Manage &amp; Govern › Policies</div>
+  <div class="tabs" style="border-bottom:1px solid #bbb">${tabs.map(([k,t])=>`<span class="${pstate.tab===k?'on':''}" style="cursor:pointer" onclick="pstate.tab='${k}';render()">${t}</span>`).join('')}</div>${body}`;
+}
+function simPanel(){
+  const ctx={ns:getNS(sim.ns),bp:sim.bp,user:'user@org',mem:sim.mem,cpu:sim.cpu,gpu:sim.gpu},r=resolveLease(ctx);
+  return `<div class="info" style="margin-top:18px"><h4>Lease policy simulator – which lease applies to a request?</h4>
+  <div class="row" style="margin:4px 0;flex-wrap:wrap">Requested in <select onchange="sim.ns=this.value;render()">${NS.map(n=>`<option ${n.name===sim.ns?'selected':''}>${n.name}</option>`).join('')}</select>
+   Blueprint / item <select onchange="sim.bp=this.value;render()">${BPS().map(b=>`<option ${b===sim.bp?'selected':''}>${b}</option>`).join('')}</select>
+   Memory <input type="number" style="width:60px" value="${sim.mem}" onchange="sim.mem=+this.value;render()"> GiB
+   CPU <input type="number" style="width:50px" value="${sim.cpu}" onchange="sim.cpu=+this.value;render()"> vCPU
+   <label><input type="checkbox" ${sim.gpu?'checked':''} onchange="sim.gpu=this.checked;render()"> GPU</label> <span class="tag">created by user@org</span></div>
+  ${r.cands.length?`<table><tr><th>Matching policy</th><th>Criteria</th><th>Enforcement</th><th>Max lease</th><th></th></tr>${r.cands.map((p,i)=>`<tr><td>${p.name}</td><td>${p.crit.length} criteria</td><td>${p.enf}</td><td>${p.lease.max}d</td><td>${i===0?'<b>✓ Effective</b>':'<span class="tag">overridden</span>'}</td></tr>`).join('')}</table>
+   <div class="tag" style="margin-top:4px">Precedence: Hard over Soft → the most restrictive (shortest max lease) wins, as in VCFA.</div>
+   <div style="margin-top:6px"><b>Result:</b> ${leaseSentence(r.winner.lease)}</div>`:'<div style="margin-top:6px">No lease policy matches – deployments never expire.</div>'}</div>`;
+}
+function leaseSentence(l){return `shuts down after ${l.max} days (owner emailed). Renewable within a ${l.grace}-day grace period; after ${l.total} total days it is destroyed ${l.grace} days after the final expiry.`}
+function openPol(id){const p=POL.find(x=>x.id===id);if(p.type==='Lease')return editLease(p);
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:560px"><h3>${p.name}</h3><div class="info"><div class="kv"><b>Type</b><span>${p.type}</span><b>Criteria</b><span>${critText(p.crit)}</span><b>Enforcement</b><span>${p.enf}</span>${Object.entries(p.detail).map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('')}<b>Affected namespaces</b><span>${affectedHtml(p)}</span></div></div><div class="tag" style="margin-top:6px">Read-only in this mockup.</div><div class="foot"><span class="btn" onclick="closeDlg()">Close</span></div></div></div>`}
+function newPolicy(){
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:560px"><h3>New Policy – choose type</h3>
+  ${PTYPES.map(t=>`<div class="box" style="margin:6px 0;cursor:pointer;background:#fff" onclick="${t==='Lease'?'editLease()':`toast('${t} policies are not interactive in this mockup');closeDlg()`}"><b style="color:#222">${t} Policy</b>${t==='Lease'?' <span class="pill">interactive</span>':''}<br>${{Approval:'Require approval before a deployment is created.','Day 2 Action':'Control which groups can run actions on deployments.',Lease:'Set how long a deployment can exist before it is destroyed.','IaaS Resource':'Constrain which services, VM classes and versions can be provisioned.',Infrastructure:'Provider-assigned zone placement criteria.'}[t]}</div>`).join('')}
+  <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span></div></div></div>`;
+}
+function editLease(p){
+  lf=p?{id:p.id,name:p.name,crit:p.crit.map(c=>({...c})),enf:p.enf,...p.lease}:{id:null,name:'',crit:[],enf:'soft',max:30,total:90,grace:1};
+  lfRender();
+}
+function lfVal(c,i){
+  const m=attrMeta(c.attr);
+  if(m.t==='bool')return `<select onchange="lf.crit[${i}].val=this.value;lfPrev()">${['true','false'].map(v=>`<option ${v===c.val?'selected':''}>${v}</option>`).join('')}</select>`;
+  if(m.t==='num')return `<input type="number" min="0" style="width:90px" value="${c.val}" oninput="lf.crit[${i}].val=this.value;lfPrev()">`;
+  const dl={nsName:NS.map(n=>n.name),nsLabel:['env=dev','env=prod','team=a'],nsClass:['small','medium','large'],region:['us-west-1','us-east-1','eu-central-1'],blueprint:BPS(),createdBy:['user@org']}[c.attr]||[];
+  return `<input list="dl${i}" style="width:150px" value="${c.val}" placeholder="${m.hint||''}" oninput="lf.crit[${i}].val=this.value;lfPrev()"><datalist id="dl${i}">${dl.map(v=>`<option value="${v}">`).join('')}</datalist>`;
+}
+function critAttr(i,v){const m=attrMeta(v);lf.crit[i]={...lf.crit[i],attr:v,op:OPS[m.t][0],val:m.t==='bool'?'true':''};lfRender()}
+function lfRender(){
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:880px"><h3>${lf.id?'Edit':'New'} Lease Policy</h3>
+  <div style="display:flex;gap:16px"><div style="flex:1.3">
+   <div class="row"><label>Name</label><input style="width:300px" value="${lf.name}" oninput="lf.name=this.value;lfPrev()" placeholder="e.g. Dev lease"></div>
+   <div><b>Criteria</b> <span class="tag">No criteria = applies to all namespaces and workloads. Add criteria to target matching namespaces and the workloads in them.</span></div>
+   ${lf.crit.map((c,i)=>{const m=attrMeta(c.attr);return `<div class="row" style="margin:4px 0;gap:4px">${i?`<select onchange="lf.crit[${i}].join=this.value;lfPrev()"><option ${c.join==='AND'?'selected':''}>AND</option><option ${c.join==='OR'?'selected':''}>OR</option></select>`:'<span style="width:58px;display:inline-block"></span>'}
+     <select onchange="critAttr(${i},this.value)"><optgroup label="Namespace">${ATTRS.filter(a=>a.lv==='ns').map(a=>`<option value="${a.k}" ${a.k===c.attr?'selected':''}>${a.l}</option>`).join('')}</optgroup><optgroup label="Workload / request">${ATTRS.filter(a=>a.lv==='wl').map(a=>`<option value="${a.k}" ${a.k===c.attr?'selected':''}>${a.l}</option>`).join('')}</optgroup></select>
+     <select onchange="lf.crit[${i}].op=this.value;lfPrev()">${OPS[m.t].map(o=>`<option ${o===c.op?'selected':''}>${o}</option>`).join('')}</select>
+     ${lfVal(c,i)} <span class="btn" onclick="lf.crit.splice(${i},1);lfRender()">✕</span></div>`}).join('')}
+   <span class="btn" style="margin-top:4px" onclick="lf.crit.push({attr:'nsLabel',op:'equals',val:'',join:'AND'});lfRender()">+ Add criterion</span>
+   <div style="margin-top:12px"><b>Enforcement type</b>
+    <label style="margin-left:10px"><input type="radio" name="en" ${lf.enf==='soft'?'checked':''} onchange="lf.enf='soft';lfPrev()"> Soft (more specific policies can override)</label>
+    <label style="margin-left:10px"><input type="radio" name="en" ${lf.enf==='hard'?'checked':''} onchange="lf.enf='hard';lfPrev()"> Hard</label></div>
+   <div class="kv" style="margin-top:12px;grid-template-columns:200px 1fr">
+    <b>Maximum lease (days)</b><input type="number" min="1" style="width:80px" value="${lf.max}" oninput="lf.max=+this.value;lfPrev()">
+    <b>Maximum total lease (days)</b><input type="number" min="1" style="width:80px" value="${lf.total}" oninput="lf.total=+this.value;lfPrev()">
+    <b>Grace period (days)</b><input type="number" min="0" style="width:80px" value="${lf.grace}" oninput="lf.grace=+this.value;lfPrev()"></div>
+  </div><div style="flex:1"><div class="info" id="lprev"></div></div></div>
+  <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> ${lf.id?`<span class="btn" onclick="delLease()">Delete</span> `:''}<span class="btn p" id="lsave" onclick="saveLease()">Save</span></div></div></div>`;
+  lfPrev();
+}
+function lfErr(){return !lf.name?'Name is required':lf.crit.some(c=>c.val===''||c.val==null)?'Fill in all criteria values':!(lf.max>0)?'Maximum lease must be at least 1':lf.total<lf.max?'Maximum total lease must be ≥ maximum lease':lf.grace<0?'Grace period cannot be negative':''}
+function lfPrev(){
+  const e=lfErr(),el=$('#lprev');if(!el)return;
+  const periods=Math.ceil(lf.total/Math.max(lf.max,1));
+  el.innerHTML=`<h4>Effect preview</h4>
+   <div><b>Affected namespaces</b><br>${affectedHtml({crit:lf.crit})}</div>
+   <div style="margin-top:6px"><b>Criteria:</b> <span class="tag">${critText(lf.crit)}</span></div>
+   <div style="margin-top:4px"><b>Enforcement:</b> ${lf.enf}</div>
+   <div style="margin-top:8px"><b>Lifecycle</b><br>Day 0 – deployed<br>Day ${lf.max} – shuts down, owner emailed${periods>1?`<br>Renew up to ${periods-1} time(s) (every ${lf.max} days)`:''}<br>Grace: ${lf.grace} day(s) to renew after each expiry<br>Day ${lf.total} – total lease reached → destroyed ${lf.grace} day(s) later</div>
+   <div class="tag" style="margin-top:6px">Raising values only affects new deployments; lowering moves existing expiries earlier.</div>
+   ${e?`<div class="warn">${e}</div>`:''}`;
+  $('#lsave').classList.toggle('dis',!!e);
+}
+function saveLease(){
+  if(lfErr())return;
+  const p={id:lf.id||Date.now(),type:'Lease',name:lf.name,crit:lf.crit.map(c=>({...c})),enf:lf.enf,lease:{max:lf.max,total:lf.total,grace:lf.grace}};
+  const i=POL.findIndex(x=>x.id===p.id);i<0?POL.push(p):POL[i]=p;closeDlg();toast('Lease policy saved');render();
+}
+function delLease(){POL=POL.filter(p=>p.id!==lf.id);closeDlg();toast('Policy deleted');render()}
+
+/* ---------- Subscriptions ---------- */
+const TOPICS={'Approval Events':1,'Template configuration':0,'Template version configuration':0,'Custom resource post provision':1,'Custom resource pre provision':1,'Deployment action completed':1,'Deployment action requested':1,'Deployment completed':1,'Deployment onboarded':0,'Deployment requested':1,'Deployment resource action completed':1,'Deployment resource action requested':1,'Deployment resource completed':1,'Deployment resource requested':1,'IaaS resource event':0,'Project Lifecycle Event Topic':0,'Provider resource action cud':0};
+let SUBS=[
+ {id:1,name:'Check change ticket before deploy',topic:'Deployment requested',crit:[{attr:'eventProp',op:'evaluates to true',val:'event.data.customProperties.production == true',join:'AND'}],item:'Workflow: Validate change ticket',block:true,prio:0,on:true,mod:'2026-09-30'},
+ {id:2,name:'Notify Slack on deployment completed',topic:'Deployment completed',crit:[{attr:'nsLabel',op:'equals',val:'env=dev',join:'AND'}],item:'Workflow: Send Slack notification',block:false,prio:10,on:true,mod:'2026-09-22'},
+ {id:3,name:'Tag new VMs with cost center',topic:'IaaS resource event',crit:[],item:'Action: add-cost-tag',block:false,prio:10,on:true,mod:'2026-09-18'},
+ {id:4,name:'Commit blueprint versions to Git',topic:'Template version configuration',crit:[],item:'Workflow: Commit to Git',block:false,prio:10,on:true,mod:'2026-08-30'},
+ {id:5,name:'Extend lease on approval',topic:'Approval Events',crit:[],item:'Workflow: Lease extension handler',block:true,prio:5,on:false,mod:'2026-08-12'},
+];
+let sstate={tab:'subs',sel:[],q:''},nsub=null;
+function pgSubscriptions(){
+  const tabs=[['subs','Subscriptions'],['log','Event Log']];
+  let body='';
+  if(sstate.tab==='subs'){
+    const l=SUBS.filter(s=>(s.name+s.topic).toLowerCase().includes(sstate.q.toLowerCase())),has=sstate.sel.length>0;
+    body=`<div style="display:flex;gap:8px;align-items:center;margin:12px 0">
+      <span class="btn p" onclick="openNewSub()">+ New Subscription</span>
+      <span class="btn ${has?'':'dis'}" onclick="subBulk('on')">Enable</span><span class="btn ${has?'':'dis'}" onclick="subBulk('off')">Disable</span><span class="btn ${has?'':'dis'}" onclick="subBulk('del')">Delete</span>
+      <span class="spacer"></span><input placeholder="🔍 Filter subscriptions" style="width:230px" value="${sstate.q}" oninput="sstate.q=this.value;render();const i=$('.page input');i.focus();i.setSelectionRange(99,99)"></div>
+    <table><tr><th style="width:28px"><input type="checkbox" ${l.length&&l.every(s=>sstate.sel.includes(s.id))?'checked':''} onchange="subAll(this.checked)"></th><th>Name</th><th>Status</th><th>Event topic</th><th>Criteria</th><th>Runnable item</th><th>Blocking</th><th>Priority</th><th>Last modified</th></tr>
+    ${l.map(s=>`<tr><td><input type="checkbox" ${sstate.sel.includes(s.id)?'checked':''} onchange="subSel(${s.id})"></td><td>${s.name}</td><td><span class="status">${s.on?'● Enabled':'○ Disabled'}</span></td><td>${s.topic}</td><td class="tag">${critText(s.crit||[])}</td><td>${s.item}</td><td>${s.block?'Yes':'No'}</td><td>${s.block?s.prio:'—'}</td><td>${s.mod}</td></tr>`).join('')||'<tr><td colspan=9 class="tag">No subscriptions found.</td></tr>'}</table>
+    <div class="tag" style="margin-top:6px">${l.length} subscription(s) · blocking subscriptions run in priority order (0 = highest).</div>`;
+  }else{
+    const ev=[...state.deployments.map(d=>({t:'Deployment requested',id:'ev-'+d.name,when:'just now',src:d.name})),{t:'Deployment completed',id:'ev-0a31',when:'2d ago',src:'web-stack-deployment'},{t:'IaaS resource event',id:'ev-0a2f',when:'2d ago',src:'ubuntu-vm-01'},{t:'Template version configuration',id:'ev-09fe',when:'5d ago',src:'web-stack v3'}];
+    body=`<table style="margin-top:12px"><tr><th>Event ID</th><th>Event topic</th><th>Source</th><th>Time</th></tr>${ev.map(e=>`<tr><td>${e.id}</td><td>${e.t}</td><td>${e.src}</td><td>${e.when}</td></tr>`).join('')}</table>`;
+  }
+  return `<h2>Event Subscriptions</h2><div class="crumb">Build &amp; Deploy › Subscriptions</div>
+  <div class="tabs" style="border-bottom:1px solid #bbb">${tabs.map(([k,t])=>`<span class="${sstate.tab===k?'on':''}" style="cursor:pointer" onclick="sstate.tab='${k}';render()">${t}</span>`).join('')}</div>${body}`;
+}
+function subSel(id){const i=sstate.sel.indexOf(id);i<0?sstate.sel.push(id):sstate.sel.splice(i,1);render()}
+function subAll(c){sstate.sel=c?SUBS.map(s=>s.id):[];render()}
+function subBulk(a){
+  if(a==='del')SUBS=SUBS.filter(s=>!sstate.sel.includes(s.id));else SUBS.forEach(s=>{if(sstate.sel.includes(s.id))s.on=a==='on'});
+  sstate.sel=[];toast(a==='del'?'Subscription(s) deleted':a==='on'?'Enabled':'Disabled');render();
+}
+function openNewSub(){nsub={name:'',topic:'Deployment requested',block:false,prio:10,item:'Workflow: ',on:true,crit:[]};renderNewSub()}
+function nsChk(){const ok=nsub.name&&!nsub.crit.some(c=>!String(c.val).trim());$('#nsok').classList.toggle('dis',!ok)}
+function subVal(c,i){
+  const m=attrMeta(c.attr);
+  if(m.t==='expr')return `<input style="width:330px;font-family:monospace" value="${c.val.replace(/"/g,'&quot;')}" placeholder="event.data.customProperties.production == true" oninput="nsub.crit[${i}].val=this.value;nsChk()">`;
+  if(m.t==='bool')return `<select onchange="nsub.crit[${i}].val=this.value;nsChk()">${['true','false'].map(v=>`<option ${v===c.val?'selected':''}>${v}</option>`).join('')}</select>`;
+  if(m.t==='num')return `<input type="number" min="0" style="width:90px" value="${c.val}" oninput="nsub.crit[${i}].val=this.value;nsChk()">`;
+  const dl={nsName:NS.map(n=>n.name),nsLabel:['env=dev','env=prod','team=a'],nsClass:['small','medium','large'],region:['us-west-1','us-east-1','eu-central-1'],blueprint:BPS(),createdBy:['user@org']}[c.attr]||[];
+  return `<input list="sdl${i}" style="width:150px" value="${c.val}" placeholder="${m.hint||''}" oninput="nsub.crit[${i}].val=this.value;nsChk()"><datalist id="sdl${i}">${dl.map(v=>`<option value="${v}">`).join('')}</datalist>`;
+}
+function subAttr(i,v){const m=attrMeta(v);nsub.crit[i]={...nsub.crit[i],attr:v,op:OPS[m.t][0],val:m.t==='bool'?'true':''};renderNewSub()}
+function renderNewSub(){
+  const b=TOPICS[nsub.topic];if(!b)nsub.block=false;
+  $('#overlay').innerHTML=`<div class="scrim"><div class="modal" style="width:760px"><h3>New Subscription</h3>
+   <div class="row"><label>Name</label><input style="width:320px" value="${nsub.name}" oninput="nsub.name=this.value;nsChk()"></div>
+   <div class="row"><label>Status</label><label><input type="checkbox" ${nsub.on?'checked':''} onchange="nsub.on=this.checked"> Enabled</label></div>
+   <div class="row"><label>Event topic</label><select style="width:320px" onchange="nsub.topic=this.value;renderNewSub()">${Object.keys(TOPICS).map(t=>`<option ${t===nsub.topic?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div style="margin:10px 0 4px"><b>Criteria</b> <span class="tag">Optional. No criteria = runs for every ${nsub.topic} event. Add criteria to limit it to matching namespaces, workloads or event properties.</span></div>
+   ${nsub.crit.map((c,i)=>{const m=attrMeta(c.attr);return `<div class="row" style="margin:4px 0;gap:4px">${i?`<select onchange="nsub.crit[${i}].join=this.value"><option ${c.join==='AND'?'selected':''}>AND</option><option ${c.join==='OR'?'selected':''}>OR</option></select>`:'<span style="width:58px;display:inline-block"></span>'}
+     <select onchange="subAttr(${i},this.value)"><optgroup label="Namespace">${ATTRS.filter(a=>a.lv==='ns').map(a=>`<option value="${a.k}" ${a.k===c.attr?'selected':''}>${a.l}</option>`).join('')}</optgroup><optgroup label="Workload / request">${ATTRS.filter(a=>a.lv==='wl').map(a=>`<option value="${a.k}" ${a.k===c.attr?'selected':''}>${a.l}</option>`).join('')}</optgroup><optgroup label="Event">${ATTRS.filter(a=>a.lv==='ev').map(a=>`<option value="${a.k}" ${a.k===c.attr?'selected':''}>${a.l}</option>`).join('')}</optgroup></select>
+     ${m.t==='expr'?'':`<select onchange="nsub.crit[${i}].op=this.value">${OPS[m.t].map(o=>`<option ${o===c.op?'selected':''}>${o}</option>`).join('')}</select>`}
+     ${subVal(c,i)} <span class="btn" onclick="nsub.crit.splice(${i},1);renderNewSub()">✕</span></div>
+     ${m.t==='expr'?'<div class="tag" style="margin-left:62px">Free-text condition on the event payload, e.g. <code>event.data.customProperties.production == true</code></div>':''}`}).join('')}
+   <span class="btn" style="margin-top:4px" onclick="nsub.crit.push({attr:'nsLabel',op:'equals',val:'',join:'AND'});renderNewSub()">+ Add criterion</span>
+   <div class="row" style="margin-top:12px"><label>Runnable item</label><input style="width:320px" value="${nsub.item}" oninput="nsub.item=this.value"></div>
+   <div class="row"><label>Blocking</label><label><input type="checkbox" ${nsub.block?'checked':''} ${b?'':'disabled'} onchange="nsub.block=this.checked;renderNewSub()"> Block the event until the item completes</label></div>
+   ${!b?'<div class="tag" style="margin-left:100px">This topic is not blockable.</div>':''}
+   ${nsub.block?`<div class="row"><label>Priority</label><input type="number" min="0" style="width:80px" value="${nsub.prio}" oninput="nsub.prio=+this.value"><span class="tag">0 = highest</span></div>`:''}
+   <div class="foot"><span class="btn" onclick="closeDlg()">Cancel</span> <span class="btn p" id="nsok" onclick="saveSub()">Create</span></div></div></div>`;
+  nsChk();
+}
+function saveSub(){nsChk();if($('#nsok').classList.contains('dis'))return;SUBS.push({id:Date.now(),...nsub,mod:new Date().toISOString().slice(0,10)});closeDlg();toast('Subscription created');render()}
+
+/* ---------- annotations ---------- */
+const ANNOT={
+ overview:'Landing page of the Build area. Counts of blueprints and deployments are limited to the namespace chosen in the namespace selector (or all namespaces the current view can access).',
+ blueprints:'Blueprints have no scope. Both org admins and users can create them. When publishing, an admin can pick the entire organization or selected namespaces; a user can only pick their own namespaces. Admins can edit every blueprint, users only the ones they created.',
+ editor:'Design canvas. Drag a Namespace onto the canvas. Blueprints do not define a self-service profile: the namespace is created with whichever profile is attached to the namespace it is requested in (see the deploy dialog). The namespace created by a blueprint cannot have self-service profiles of its own. Publish shares the blueprint.',
+ catalog:'Software items (VM, database, Kubernetes cluster) are requestable too: Request asks which of the user\'s namespaces to deploy to, from the namespaces the item is available in. Catalog items available in the namespace context the user is in. A blueprint that creates a namespace takes up from the capacity and resource pool of the self-service profile the requestor picks from the ones attached to their namespace. Namespace items are unavailable once all profiles of the namespace are at their maximum.',
+ deployments:'Deployments created from catalog requests. Click one to see the namespaces it created and run day-2 actions (edit users and limits, delete) or open a simulated terminal. The Owner column comes from the profile used: users can change and delete only deployments owned by the requestor; org admins can change all. Deleting a deployment also deletes the namespaces it created and returns the capacity to the profile.',
+ subscriptions:'Admin view only. Event subscriptions are organization scoped, so the namespace selector is disabled here. A subscription runs an item when a matching event occurs and can block the event until it completes.',
+ libs:'Admin view only. Content libraries are organization scoped, so the namespace selector is disabled here.',
+ namespaces:'Admin view: lists all namespaces, including the ones created by blueprint deployments. "+ New" opens the wizard; its last step attaches self-service profiles, which make the namespace act like a project: users of that namespace can create their own namespaces from its profiles and the namespace tracks the usage. Namespaces created from blueprints cannot have profiles. Namespaces created by a blueprint deployment have a Delete button: it deletes the deployment and every namespace it created. It is enabled for the deployment owner (users: only when the profile\'s owner is the requestor; admins can delete any). User view: this is the only item in Manage; it lists just the namespaces the user can access, with no New button.',
+ nsclasses:{classes:'Namespace classes (unchanged from v1).',profiles:'Self-service profiles. A profile holds networking, classes, resource pool, per-namespace limits, the maximum number of namespaces and the owner of what is created (requestor, namespace admin or org admin). Profiles are attached to namespaces only by an admin, in the namespace wizard (they then act like projects). Blueprints do not reference profiles: when a namespace blueprint is deployed, the requestor uses a profile available in their own namespace. A profile cannot be deleted while it is attached.'},
+ policies:{defs:'Policy definitions. A policy with no criteria applies to everything. With criteria it applies to matching namespaces and to matching workloads in them. Lease policies are editable here, the other types open read-only.',
+  assign:'Read-only view of which namespaces each policy applies to. Assignment is derived from the policy criteria, not set by hand.',
+  enf:'History of policy enforcement events: when a policy was applied or blocked something, and the target.'}
+};
+const MANNOT={
+ deploySw:'Requesting a software item (VM, database, cluster). The user is asked which of their namespaces to deploy it to, among those the item is available in. The workload counts against that namespace\'s limits and networks. No namespace and no self-service profile is involved.',
+ newBp:'Admins and users can both create blueprints. A blueprint has no scope: you only name it, design it and then use Publish to choose who gets it: as the blueprint itself, as a catalog item, or both. Admins can assign to the entire organization or to selected namespaces, users only to their own namespaces. Use the "View as" switch in the header to compare.',
+ deploy:'This is the request step. The summary shows what will be created: the new namespace(s), networks, classes, resources and owner (all from the chosen profile). The new namespace is created from the request, using one of the self-service profiles attached to that namespace (chosen here; the blueprint does not define it). It counts toward that profile\'s maximum. Namespaces created from a blueprint cannot have profiles, so there is nothing to attach. When requested from the catalog, the user can choose whether to inherit the requesting namespace\'s users; it is off by default.',
+ publish:'Two independent checkboxes. Publish blueprint: users of the target namespaces can see the blueprint itself in their Blueprints list (read-only unless they created it). Publish as catalog item: the blueprint appears in the Catalog of the target namespaces and can be requested, but its design is not shown. Admin: entire organization or selected namespaces. User: own namespaces only. Namespaces without an admin-attached self-service profile with free capacity cannot be selected for catalog publishing. Namespaces created from blueprints are not listed. Every publish creates a new blueprint version.'
+};
+Object.assign(MANNOT,{
+ profile:'A self-service profile is defined once and attached to many namespaces by an admin (wizard). It says where (networks) and with what resources (pool, per-namespace limits, maximum) namespaces are created, and who owns the result: the requestor, the namespace admin or the org admin.',
+ wz0:'Step 1 – General. Name the namespace and choose its region, namespace class and labels/annotations. Labels matter: policies use them in their criteria, so they decide which policies apply to this namespace. Only available in the admin view.',
+ wz1:'Step 2 – Resources. Set the CPU, memory and storage limits and the instance limits (VMs, Kubernetes clusters, pods), and choose the classes workloads can use. Everything deployed in the namespace, including namespaces, counts against these limits.',
+ wz2:'Step 3 – Access. Choose the groups whose users can work in this namespace. Users who have access see it in the namespace selector and can use its catalog items and blueprints.',
+ wz3:'Step 4 – Networking. Choose the VPCs exposed to the namespace. Workloads deployed here can only connect to these networks.',
+ wz4:'Step 5 – Self-service. Optional. Attach one or more self-service profiles. A namespace with profiles attached acts like a project: its users can create namespaces from those profiles (for example by requesting a blueprint from the catalog) and the namespace tracks the usage against each profile\'s maximum. The profiles are independent of this namespace\'s own VPCs and resources: they only say where, with what resources and under whose ownership new namespaces are created. Create finishes the wizard.'
+});
+function mAnnot(k){return state.annot?`<div class="annot"><b>How this dialog works</b>${MANNOT[k]}</div>`:''}
+function annotHtml(p){
+  if(!state.annot)return '';
+  let t=ANNOT[p]; if(p==='policies')t=t[pstate.tab];if(p==='nsclasses')t=t[cstate.tab];
+  return t?`<div class="annot"><b>How this screen works</b>${t}</div>`:'';
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderNav();
+  $('#atgl').classList.toggle('on',state.annot);
+  document.querySelectorAll('#seg span').forEach(x=>x.classList.toggle('on',x.dataset.r===state.role));
+  $('#who').textContent=(state.role==='admin'?'admin@org':'user@org')+' ▾';
+  const p=state.page;
+  $('#page').innerHTML=annotHtml(p)+({overview:pgOverview,subscriptions:pgSubscriptions,policies:pgPolicies,catalog:pgCatalog,blueprints:pgBlueprints,deployments:pgDeployments,namespaces:pgNamespaces,nsclasses:pgNsClasses,editor:pgEditor}[p]?.()
+    || pgStub({hub:'Content Hub',libs:'Content Libraries',services:'Services',regions:'Regions',vpcs:'VPCs & Subnets',iam:'Identity & Access'}[p]));
+}
+render();
+</script>
+</body></html>
